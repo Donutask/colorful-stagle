@@ -6,9 +6,12 @@ var Game;
     const gameTitle = document.getElementById("title");
     const guessInterface = document.getElementById("guessingInterface");
     const loadingText = document.getElementById("loadingMusic");
-    const hintStatusText = document.getElementById("status");
     const guessList = document.getElementById("guesses");
+    const guessTemplate = document.getElementById("guessTemplate");
     Game.guessButton = document.getElementById("guessButton");
+    const unitHint = document.getElementById("unitHint");
+    const unitHintLocked = document.getElementById("unitHintLocked");
+    const artworkViewerLocked = document.getElementById("artworkHintLocked");
     const artworkViewerButton = document.getElementById("viewArtworkButton");
     const artworkDialogue = document.getElementById("jacketViewer");
     const artworkDialogueImg = document.getElementById("jacketViewerImg");
@@ -25,6 +28,7 @@ var Game;
     Game.musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
     Game.jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/";
     const startPlaybackSeconds = 1;
+    Game.maxGuesses = 6;
     const dailyCompletionKey = "dailyCompletionDate";
     const dailyGuessesKey = "dailyGuessCount";
     Game.unitFilterKey = "unitFilters";
@@ -35,6 +39,7 @@ var Game;
     let unlimitedMode = false;
     let hasDoneDaily = false;
     Game.showJapaneseTitles = false;
+    let guessElements;
     function UtcDate() {
         const now = new Date();
         const utc = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
@@ -61,15 +66,15 @@ var Game;
     }
     function Guess() {
         Game.guessCount++;
-        if (Game.guessCount > 9) {
+        if (Game.guessCount > Game.maxGuesses) {
             MakeResultsScreen();
             return;
         }
-        GrantHints();
-        const element = document.createElement("li");
-        element.className = "guess";
+        let guessElement = guessElements[Game.guessCount - 1];
+        guessElement.classList.add("guessMade");
+        let guessText;
         if (ChoicesManager.songChoicesElement.value == "") {
-            element.textContent = "Skipped";
+            guessText = "Skipped";
         }
         else {
             let songId = parseInt(ChoicesManager.songChoicesElement.value);
@@ -78,11 +83,12 @@ var Game;
                 return;
             }
             else {
-                element.textContent = songs.filter(({ id }) => id == songId)[0].displayName;
+                guessText = ChoicesManager.songChoicesElement.options[ChoicesManager.songChoicesElement.selectedIndex].innerText;
+                ChoicesManager.choices.removeChoice(songId);
             }
-            ChoicesManager.choices.removeChoice(songId);
         }
-        guessList.appendChild(element);
+        guessElement.querySelector(".guessSong").innerHTML = guessText;
+        GrantHints();
         DeselectSong();
     }
     Game.Guess = Guess;
@@ -108,26 +114,41 @@ var Game;
         }
         else if (Game.guessCount == 5) {
             ChoicesManager.FilterChoicesToUnits([chosenSong.unit]);
+            unitHint.innerHTML = chosenSong.GetUnitIconHTML() + chosenSong.GetUnitDisplayName();
+            unitHintLocked.classList.add("hidden");
         }
         else if (Game.guessCount == 6) {
+            artworkViewerLocked.classList.add("hidden");
             artworkViewerButton.classList.remove("hidden");
             artworkDialogueImg.src = chosenSong.GetJacketURL();
         }
-        UpdateHintsStatus();
     }
-    function UpdateHintsStatus() {
-        if (Game.guessCount == 4) {
-            hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. Next guess will give the artwork.`;
+    function MakeGuessList() {
+        guessList.innerHTML = "";
+        const hints = [
+            "+2s",
+            "+2s",
+            "+5s",
+            "+5s",
+            "Unit",
+            "Artwork"
+        ];
+        guessElements = [];
+        for (let i = 0; i < Game.maxGuesses; i++) {
+            let clone = guessTemplate.content.cloneNode(true);
+            clone.querySelector(".guessHint").innerText = hints[i];
+            guessElements.push(clone.querySelector("li"));
+            guessList.appendChild(clone);
         }
-        else if (Game.guessCount == 5) {
-            hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. 3 guesses until end of round.`;
+    }
+    function ResetGuessList() {
+        if (guessElements == null) {
+            MakeGuessList();
         }
-        else if (Game.guessCount == 8) {
-            hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. Next guess will end the round.`;
-        }
-        else {
-            hintStatusText.innerText = "";
-        }
+        guessElements.forEach(guess => {
+            guess.classList.remove("guessMade");
+            guess.querySelector(".guessSong").innerText = "";
+        });
     }
     function ViewArtwork() {
         artworkDialogue.showModal();
@@ -145,11 +166,9 @@ var Game;
         guessInterface.classList.add("hidden");
         winScreen.classList.remove("hidden");
         artworkViewerButton.classList.add("hidden");
-        hintStatusText.classList.add("hidden");
         contentContainer.style.setProperty("height", "100%");
         AudioPlayer.SetAllowedPlayback(Infinity);
-        hintStatusText.innerHTML = "";
-        if (Game.guessCount > 9) {
+        if (Game.guessCount > Game.maxGuesses) {
             winHeading.innerHTML = `The song was...`;
         }
         else {
@@ -160,7 +179,7 @@ var Game;
                 winHeading.innerHTML = `You somehow got the song in <b>${Game.guessCount}</b> guesses.`;
             }
             else {
-                winHeading.innerHTML = `You got the song in <b>${Game.guessCount}</b> guesses` + (Game.guessCount <= 5 ? "!" : ".");
+                winHeading.innerHTML = `You got the song in <b>${Game.guessCount}</b> guesses` + (Game.guessCount >= CharacterPicker.highGuessCountThreshold ? "." : "!");
             }
         }
         winTitle.textContent = chosenSong.displayName;
@@ -197,18 +216,19 @@ var Game;
             unlimitedMode = true;
         }
         loadingText.hidden = false;
-        guessList.innerHTML = "";
-        hintStatusText.innerText = "";
-        hintStatusText.classList.remove("hidden");
         Game.guessButton.disabled = true;
         artworkDialogueImg.src = "";
         loadingText.innerText = "Loading song. Please wait...";
         loadingText.classList.remove("hidden");
         loadingText.classList.add("loadingAnimated");
-        artworkViewerButton.classList.add("hidden");
         contentContainer.style.setProperty("height", "100dvh");
+        unitHint.textContent = "";
+        unitHintLocked.classList.remove("hidden");
+        artworkViewerLocked.classList.remove("hidden");
+        artworkViewerButton.classList.add("hidden");
         AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
         Game.guessCount = 0;
+        ResetGuessList();
         DeselectSong();
         if (SongFilter.HasFilter()) {
             ChoicesManager.ResetChoices();
@@ -265,7 +285,6 @@ var Game;
         loadingText.innerText = "";
         loadingText.classList.remove("loadingAnimated");
         loadingText.classList.add("hidden");
-        UpdateHintsStatus();
         Game.guessButton.disabled = false;
     });
     window.addEventListener("load", () => {

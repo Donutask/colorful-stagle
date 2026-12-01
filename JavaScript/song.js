@@ -56,6 +56,9 @@ class Song {
     GetAudioURL() {
         return Game.musicBaseURL + `${this.assetbundleName}/${this.assetbundleName}_short.mp3`;
     }
+    GetUnitIconHTML() {
+        return `<img class='unitIcon' src='Images/unit_icons/${this.unit}.svg'>`;
+    }
 }
 var Unit;
 (function (Unit) {

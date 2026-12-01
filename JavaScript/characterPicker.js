@@ -10,6 +10,7 @@ var CharacterPicker;
     const characterKey = "chosenCharacter";
     let chosenCharacter;
     let madePicker;
+    CharacterPicker.highGuessCountThreshold = 5;
     function SetThemeCharacter(characterId) {
         const character = characters[characterId - 1];
         chosenCharacter = character;
@@ -39,17 +40,17 @@ var CharacterPicker;
         }
         const base = stickerCharacter.GetCharacterStickerBaseURL();
         let additional = "";
-        if (guessCount <= 1) {
-            additional = "first";
+        if (guessCount > Game.maxGuesses) {
+            additional = "fail";
         }
-        else if (guessCount >= 2 && guessCount <= 4) {
-            additional = "low";
-        }
-        else if (guessCount >= 5 && guessCount <= 9) {
+        else if (guessCount >= CharacterPicker.highGuessCountThreshold) {
             additional = "high";
         }
-        else if (guessCount > 9) {
-            additional = "fail";
+        else if (guessCount > 1) {
+            additional = "low";
+        }
+        else {
+            additional = "first";
         }
         return base + additional + ".png";
     }

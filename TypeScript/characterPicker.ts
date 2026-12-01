@@ -12,6 +12,7 @@ namespace CharacterPicker {
     //Character that themes the site
     let chosenCharacter: Character;
     let madePicker: boolean;
+    export const highGuessCountThreshold = 5;
 
     export function SetThemeCharacter(characterId: number) {
         // Array indexed at 0, characterId indexed at 1
@@ -49,15 +50,14 @@ namespace CharacterPicker {
         const base = stickerCharacter.GetCharacterStickerBaseURL();
 
         let additional = "";
-        if (guessCount <= 1) {
-            additional = "first";
-        } else if (guessCount >= 2 && guessCount <= 4) {
-            additional = "low";
-        } else if (guessCount >= 5 && guessCount <= 9) {
-            additional = "high";
-        }
-        else if (guessCount > 9) {
+        if (guessCount > Game.maxGuesses) {
             additional = "fail";
+        } else if (guessCount >= highGuessCountThreshold) {
+            additional = "high";
+        } else if (guessCount > 1) {
+            additional = "low";
+        } else {
+            additional = "first";
         }
 
         return base + additional + ".png";

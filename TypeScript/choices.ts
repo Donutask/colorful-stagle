@@ -18,7 +18,7 @@ namespace ChoicesManager {
 
             choiceList.push({
                 value: song.id,
-                label: `<img class='unitIcon' src='Images/unit_icons/${song.unit}.svg'>` + song.displayName + japanese,
+                label: song.GetUnitIconHTML() + song.displayName + japanese,
                 customProperties: {
                     title: song.displayName,
                     unit: song.GetUnitDisplayName(),

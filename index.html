@@ -55,14 +55,31 @@
             <audio id="audio" hidden></audio>
 
             <div id="hintRow">
-                <p id="status"></p>
-                <button id="viewArtworkButton" class="hidden" hidden onclick="Game.ViewArtwork()">View Artwork</button>
+                <span class="hint">
+                    <p>Unit:</p>
+                    <p id="unitHintLocked" class="hintLocked">🔒 Guess 5</p>
+                    <p id="unitHint"></p>
+                </span>
+                <span class="hint">
+                    <p>Artwork:</p>
+                    <p id="artworkHintLocked" class="hintLocked">🔒 Guess 6</p>
+                    <button id="viewArtworkButton" class="hidden" hidden onclick="Game.ViewArtwork()">
+                        <img src="Images/ui_icons/image.svg" alt="">
+                        <p>View</p>
+                    </button>
+                </span>
             </div>
         </div>
 
         <div class="layoutFlexItem" id="middleContent">
             <div id="gameContainer">
                 <ol id="guesses">
+                    <template id="guessTemplate">
+                        <li class="guess">
+                            <p class="guessSong"></p>
+                            <p class="guessHint"></p>
+                        </li>
+                    </template>
                 </ol>
             </div>
 
@@ -99,7 +116,7 @@
 
     <dialog id="jacketViewer">
         <div id="jacketViewerLayout">
-            <img id="jacketViewerImg">
+            <img id="jacketViewerImg" width="500" height="500">
             <button class="blueButton" onclick="Game.HideArtwork()">Hide</button>
         </div>
     </dialog>
@@ -170,21 +187,7 @@
                 <p>You get 9 attempts to name the <i>Colorful Stage</i> song.</p>
                 <p>Click the play button at the top to start listening. The audio is a short excerpt from the song,
                     usually the chorus. You start with only 1 second of audio. Each incorrect guess will let you listen
-                    to
-                    more of
-                    the song. After unlocking the full excerpt, incorrect guesses will give additional hints.
-
-                <h3>Hint Details</h3>
-                <ul>
-                    <li>1 Guess: +2 seconds (3s total)</li>
-                    <li>2 Guesses: +2 seconds (5s total)</li>
-                    <li>3 Guesses: +5 seconds (10s total)</li>
-                    <li>4 Guesses: +5 seconds (15s total)</li>
-                    <li>5 Guesses: Full Excerpt</li>
-                    <li>6 Guesses: Name of the unit (group)</li>
-                    <li>7 Guesses: Option to view the song's artwork (jacket)</li>
-                    <li>9 Guesses: Game Over</li>
-                </ul>
+                    to more of the song. After unlocking the full excerpt, incorrect guesses will give additional hints.
 
                 <h3>Searching</h3>
                 <p>Use the bar at the bottom to search for a song. You do not have to be exact when searching and do not
