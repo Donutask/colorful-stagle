@@ -8,6 +8,8 @@
     <meta name="description" content="Guess the song from Hatsune Miku: Colorful Stage!">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styleAudio.css">
+
     <link href="favicon.ico" rel="icon">
     <link href="favicon.png" type="image/png" rel="icon">
     <meta name="theme-color" id="metaThemeColour" content="#86cecb" />
@@ -35,8 +37,23 @@
         </header>
         <div class="layoutFlexItem" id="songContent">
             <p id="loadingMusic" class="loadingAnimated">Loading song. Please wait...</p>
-            <!-- Non standard controls list attribute to remove download option on Chrome -->
-            <audio controls controlsList="nodownload" id="audio" hidden></audio>
+
+            <div id="audioInterface">
+                <button id="audioPlay" class="headerButton">
+                    <img id="audioPlayImg" src="Images/ui_icons/play.svg" alt="Play">
+                </button>
+                <div id="audioSeekContainer">
+                    <input type="range" id="audioSeek" step=any min=0 max=15>
+                    <div class="audioMarker" id="audioMarker_1"></div>
+                    <div class="audioMarker" id="audioMarker_2"></div>
+                    <div class="audioMarker" id="audioMarker_3"></div>
+                    <div class="audioMarker" id="audioMarker_4"></div>
+
+                </div>
+                <p id="audioAllowedLength">1s</p>
+            </div>
+            <audio id="audio" hidden></audio>
+
             <div id="hintRow">
                 <p id="status"></p>
                 <button id="viewArtworkButton" class="hidden" hidden onclick="Game.ViewArtwork()">View Artwork</button>
@@ -228,6 +245,7 @@
     <script src="JavaScript/character.js"></script>
     <script src="JavaScript/characterList.js"></script>
     <script src="JavaScript/characterPicker.js"></script>
+    <script src="JavaScript/audioPlayer.js"></script>
     <script src="JavaScript/script.js"></script>
     <script src="JavaScript/choices.js"></script>
 </body>

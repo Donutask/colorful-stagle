@@ -4,7 +4,6 @@ namespace Game {
     const gameScreen = document.getElementById("gameContainer") as HTMLElement;
     const gameTitle = document.getElementById("title") as HTMLElement;
     const guessInterface = document.getElementById("guessingInterface") as HTMLElement;
-    const audioPlayer = document.getElementById("audio") as HTMLAudioElement;
     const loadingText = document.getElementById("loadingMusic") as HTMLElement;
     const hintStatusText = document.getElementById("status") as HTMLElement;
     const guessList = document.getElementById("guesses") as HTMLElement;
@@ -38,12 +37,11 @@ namespace Game {
     const showJapaneseKey = "japaneseTitles";
 
     // DEBUGGING
-    const testingMode = false;
+    const testingMode = true;
 
     // GAME PARAMETERS
     let chosenSong: Song;
     export let guessCount: number = 0;
-    let currentAllowedPlaybackSeconds = 1;
     let unlimitedMode = false;
     let hasDoneDaily = false;
     export let showJapaneseTitles: boolean = false;
@@ -119,23 +117,21 @@ namespace Game {
 
     function GrantHints() {
         if (guessCount == 1) {
-            currentAllowedPlaybackSeconds += 2;
+            AudioPlayer.IncreaseAllowedPlayback(2);
         }
         else if (guessCount == 2) {
-            currentAllowedPlaybackSeconds += 2;
+            AudioPlayer.IncreaseAllowedPlayback(2);
         }
         else if (guessCount == 3) {
-            currentAllowedPlaybackSeconds += 5;
+            AudioPlayer.IncreaseAllowedPlayback(5);
         }
         else if (guessCount == 4) {
-            currentAllowedPlaybackSeconds += 5;
+            AudioPlayer.IncreaseAllowedPlayback(5);
         }
         else if (guessCount == 5) {
-            currentAllowedPlaybackSeconds = Math.ceil(audioPlayer.duration);
-        } else if (guessCount == 6) {
             // unit
             ChoicesManager.FilterChoicesToUnits([chosenSong.unit]);
-        } else if (guessCount == 7) {
+        } else if (guessCount == 6) {
             // cover
             artworkViewerButton.classList.remove("hidden");
             artworkDialogueImg.src = chosenSong.GetJacketURL();
@@ -145,25 +141,12 @@ namespace Game {
     }
 
     function UpdateHintsStatus() {
-        const firstPart = `You can listen to the first ${currentAllowedPlaybackSeconds}s. `;
 
-        if (guessCount == 0 || guessCount == 1) {
-            hintStatusText.innerText = `You can listen to the first second. Next guess will give +2s`
-        }
-        else if (guessCount == 2 || guessCount == 3) {
-            hintStatusText.innerText = firstPart + `Next guess will give +5s`
-        }
-        else if (guessCount == 4) {
-            hintStatusText.innerText = firstPart + `Next guess will give the full excerpt.`
-        }
-        else if (guessCount == 5) {
-            hintStatusText.innerText = `You can listen to the full excerpt. Next guess will give the unit.`
-        }
-        else if (guessCount == 6) {
+        if (guessCount == 4) {
             hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. Next guess will give the artwork.`;
         }
-        else if (guessCount == 7) {
-            hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. 2 guesses until end of round.`;
+        else if (guessCount == 5) {
+            hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. 3 guesses until end of round.`;
         }
         else if (guessCount == 8) {
             hintStatusText.innerText = `Unit: ${chosenSong.GetUnitDisplayName()}. Next guess will end the round.`;
@@ -193,7 +176,8 @@ namespace Game {
         hintStatusText.classList.add("hidden");
         contentContainer.style.setProperty("height", "100%");
 
-        currentAllowedPlaybackSeconds = 9999;
+        AudioPlayer.SetAllowedPlayback(Infinity);
+
         hintStatusText.innerHTML = "";
 
         if (guessCount > 9) {
@@ -247,7 +231,6 @@ namespace Game {
             unlimitedMode = true;
         }
 
-        audioPlayer.hidden = true;
         loadingText.hidden = false;
         guessList.innerHTML = "";
         hintStatusText.innerText = "";
@@ -260,7 +243,8 @@ namespace Game {
         artworkViewerButton.classList.add("hidden");
         contentContainer.style.setProperty("height", "100dvh");
 
-        currentAllowedPlaybackSeconds = startPlaybackSeconds;
+        AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
+
         guessCount = 0;
 
         DeselectSong();
@@ -283,11 +267,10 @@ namespace Game {
 
         if (testingMode) {
             gameTitle.textContent = "Test Mode";
-            audioPlayer.src = "Audio/hello_world.mp3";
+            AudioPlayer.SetAudioURL("Audio/hello_world.mp3");
         } else {
-            audioPlayer.src = chosenSong.GetAudioURL();
+            AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
         }
-        audioPlayer.currentTime = 0;
 
         if (unlimitedMode) {
             unitFilterButton.classList.remove("hidden");
@@ -322,27 +305,11 @@ namespace Game {
         document.documentElement.style.setProperty("--japaneseTitleDisplay", showJapaneseTitles ? "inline" : "none")
     }
 
-    // Restrict playback to small parts
-    audioPlayer.addEventListener("timeupdate", () => {
-        if (audioPlayer.currentTime > currentAllowedPlaybackSeconds) {
-            audioPlayer.currentTime = currentAllowedPlaybackSeconds;
-            audioPlayer.pause();
-        }
-    })
-
-    // Play the start if attempting to play again at the end
-    audioPlayer.addEventListener("play", () => {
-        if (audioPlayer.currentTime >= (currentAllowedPlaybackSeconds - 1)) {
-            audioPlayer.currentTime = 0;
-        }
-    })
-
     // Hide loading when done loading
-    audioPlayer.addEventListener("loadeddata", () => {
+    AudioPlayer.audioMedia.addEventListener("loadeddata", () => {
         loadingText.innerText = "";
         loadingText.classList.remove("loadingAnimated");
         loadingText.classList.add("hidden");
-        audioPlayer.hidden = false;
         UpdateHintsStatus();
         guessButton.disabled = false;
     });

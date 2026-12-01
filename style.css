@@ -108,7 +108,7 @@ header {
     text-align: center;
 }
 
-#audio,
+#audioInterface,
 #loadingMusic {
     width: 100%;
     height: 50px;
