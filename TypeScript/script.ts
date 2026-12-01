@@ -38,7 +38,7 @@ namespace Game {
     const showJapaneseKey = "japaneseTitles";
 
     // DEBUGGING
-    const testingMode = true;
+    const testingMode = false;
 
     // GAME PARAMETERS
     let chosenSong: Song;
@@ -80,7 +80,7 @@ namespace Game {
 
     export function Guess() {
         guessCount++;
-        if (guessCount >= 9) {
+        if (guessCount > 9) {
             MakeResultsScreen();
             return;
         }
@@ -196,7 +196,7 @@ namespace Game {
         currentAllowedPlaybackSeconds = 9999;
         hintStatusText.innerHTML = "";
 
-        if (guessCount >= 9) {
+        if (guessCount > 9) {
             winHeading.innerHTML = `The song was...`;
         } else {
             if (guessCount == 1) {

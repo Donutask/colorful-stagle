@@ -53,10 +53,10 @@ namespace CharacterPicker {
             additional = "first";
         } else if (guessCount >= 2 && guessCount <= 4) {
             additional = "low";
-        } else if (guessCount >= 5 && guessCount <= 8) {
+        } else if (guessCount >= 5 && guessCount <= 9) {
             additional = "high";
         }
-        else if (guessCount >= 9) {
+        else if (guessCount > 9) {
             additional = "fail";
         }
 
