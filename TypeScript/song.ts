@@ -2,15 +2,19 @@ class Song {
     id: number;
     displayName: string;
     pronunciation: string;
+    japaneseName: string;
+    japanesePronunciation: string;
     unit: Unit;
     assetbundleName: string;
 
-    constructor(id: number, name: string, pronunciation: string, unit: string, assetbundleName: string) {
+    constructor(id: number, name: string, pronunciation: string, japaneseName: string, japanesePronunciation: string, unit: string, assetbundleName: string) {
         this.id = id;
         this.unit = unit as Unit;
         this.displayName = name;
         this.pronunciation = pronunciation;
         this.assetbundleName = assetbundleName;
+        this.japaneseName = japaneseName;
+        this.japanesePronunciation = japanesePronunciation;
     }
 
     public GetUnitDisplayName() {

@@ -11,19 +11,24 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 var ProcessData;
 (function (ProcessData_1) {
     let musics;
+    let musicsJP;
     let musicVocals;
     let musicTags;
     let processedSongs;
+    const musicsFileName = "musics.json";
+    const musicsJpFileName = "musics_jp.json";
+    const musicsTagsFileName = "musicTags.json";
+    const musicsVocalsFileName = "musicVocals.json";
     function DownloadFromDatabase() {
         return __awaiter(this, void 0, void 0, function* () {
             const baseDataSourceURL = "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-en-diff/refs/heads/main/";
-            const musicsFileName = "musics.json";
-            const musicsTagsFileName = "musicTags.json";
-            const musicsVocalsFileName = "musicVocals.json";
             let response;
             console.log("Musics");
             response = yield fetch(baseDataSourceURL + musicsFileName);
             DownloadFile(musicsFileName, yield response.text());
+            console.log("Musics (Japan)");
+            response = yield fetch("https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/refs/heads/main/" + musicsFileName);
+            DownloadFile(musicsJpFileName, yield response.text());
             console.log("Music Tags");
             response = yield fetch(baseDataSourceURL + musicsTagsFileName);
             DownloadFile(musicsTagsFileName, yield response.text());
@@ -37,15 +42,19 @@ var ProcessData;
         return __awaiter(this, void 0, void 0, function* () {
             let response;
             console.log("Musics");
-            response = yield fetch("JSON/musics.json");
+            response = yield fetch("JSON/" + musicsFileName);
             musics = yield response.json();
             console.log(musics);
+            console.log("Musics (Japanese)");
+            response = yield fetch("JSON/" + musicsJpFileName);
+            musicsJP = yield response.json();
+            console.log(musics);
             console.log("Music Tags");
-            response = yield fetch("JSON/musicTags.json");
+            response = yield fetch("JSON/" + musicsTagsFileName);
             musicTags = yield response.json();
             console.log(musicTags);
             console.log("Music Vocals");
-            response = yield fetch("JSON/musicVocals.json");
+            response = yield fetch("JSON/" + musicsVocalsFileName);
             musicVocals = yield response.json();
             console.log(musicVocals);
         });
@@ -54,11 +63,9 @@ var ProcessData;
     function ProcessData() {
         processedSongs = [];
         musics.forEach(element => {
-            if (processedSongs.find((song) => song.pronunciation == element.pronunciation)) {
-                console.log("Duplicate song " + element.title);
-            }
-            else {
-                let song = new Song(element.id, element.title, element.pronunciation, GetSongTag(element.id), GetAssetbundleName(element.id));
+            if (!processedSongs.find((song) => song.pronunciation == element.pronunciation)) {
+                let japaneseMusic = musicsJP.find((song) => song.id == element.id);
+                let song = new Song(element.id, element.title, element.pronunciation, japaneseMusic != null ? japaneseMusic.title : "", japaneseMusic != null ? japaneseMusic.pronunciation : "", GetSongTag(element.id), GetAssetbundleName(element.id));
                 processedSongs.push(song);
             }
         });
@@ -108,7 +115,7 @@ var ProcessData;
     function MakeScriptText(songs) {
         let text = `const SONGS_LAST_UPDATED = "${new Date().toDateString()}";\nconst songs: Song[] = [\n`;
         songs.forEach(item => {
-            let line = `new Song(${item.id}, \`${item.displayName}\`, "${item.pronunciation}", "${item.unit}", "${item.assetbundleName}"),\n`;
+            let line = `new Song(${item.id}, \`${item.displayName}\`, "${item.pronunciation}", \`${item.japaneseName}\`, \`${item.japanesePronunciation}\`, "${item.unit}", "${item.assetbundleName}"),\n`;
             text += line;
         });
         text += "];";

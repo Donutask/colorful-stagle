@@ -2,7 +2,6 @@ namespace ChoicesManager {
     // Use Choices.js library to create a searchable list of all songs
     export const songChoicesElement = document.getElementById('choices') as HTMLSelectElement;
 
-
     //@ts-expect-error Importing with URL, don't have the .td files
     export let choices: Choices | undefined;
     let choiceList: object[];
@@ -10,15 +9,21 @@ namespace ChoicesManager {
     export function MakeChoices() {
         choiceList = [];
         songs.forEach(song => {
+            let japanese = "";
+            if (song.japaneseName != "" && song.japaneseName != song.displayName) {
+                japanese = " <i class=japaneseTitle>「" + song.japaneseName + "」</i>"
+            }
+
             choiceList.push({
                 value: song.id,
-                label: `<img class='unitIcon' src='Images/unit_icons/${song.unit}.svg'>` + song.displayName,
+                label: `<img class='unitIcon' src='Images/unit_icons/${song.unit}.svg'>` + song.displayName + japanese,
                 customProperties: {
                     title: song.displayName,
                     unit: song.GetUnitDisplayName(),
                     unitId: song.unit,
                     pronunciation: song.pronunciation,
                     abbreviation: song.GetUnitAbbreviatedName(),
+                    japanese: song.japanesePronunciation,
                 },
             })
         });
@@ -29,7 +34,7 @@ namespace ChoicesManager {
             // The value is a number, don't search that.
             // Search the individual properties instead of the full thing to give more leeway. 
             // 'pronunciation' will let you search text without the special characters.
-            searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation'],
+            searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation', 'customProperties.japanese'],
             searchResultLimit: -1,
             searchPlaceholderValue: "Search for a song",
             placeholderValue: "No song selected",

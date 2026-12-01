@@ -6,21 +6,26 @@ var ChoicesManager;
     function MakeChoices() {
         choiceList = [];
         songs.forEach(song => {
+            let japanese = "";
+            if (song.japaneseName != "" && song.japaneseName != song.displayName) {
+                japanese = " <i class=japaneseTitle>「" + song.japaneseName + "」</i>";
+            }
             choiceList.push({
                 value: song.id,
-                label: `<img class='unitIcon' src='Images/unit_icons/${song.unit}.svg'>` + song.displayName,
+                label: `<img class='unitIcon' src='Images/unit_icons/${song.unit}.svg'>` + song.displayName + japanese,
                 customProperties: {
                     title: song.displayName,
                     unit: song.GetUnitDisplayName(),
                     unitId: song.unit,
                     pronunciation: song.pronunciation,
                     abbreviation: song.GetUnitAbbreviatedName(),
+                    japanese: song.japanesePronunciation,
                 },
             });
         });
         ChoicesManager.choices = new Choices(ChoicesManager.songChoicesElement, {
             choices: choiceList,
-            searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation'],
+            searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation', 'customProperties.japanese'],
             searchResultLimit: -1,
             searchPlaceholderValue: "Search for a song",
             placeholderValue: "No song selected",

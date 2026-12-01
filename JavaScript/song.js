@@ -1,11 +1,13 @@
 "use strict";
 class Song {
-    constructor(id, name, pronunciation, unit, assetbundleName) {
+    constructor(id, name, pronunciation, japaneseName, japanesePronunciation, unit, assetbundleName) {
         this.id = id;
         this.unit = unit;
         this.displayName = name;
         this.pronunciation = pronunciation;
         this.assetbundleName = assetbundleName;
+        this.japaneseName = japaneseName;
+        this.japanesePronunciation = japanesePronunciation;
     }
     GetUnitDisplayName() {
         switch (this.unit) {
