@@ -49,8 +49,16 @@ namespace ProcessData {
     export function ProcessData() {
         processedSongs = [];
         musics.forEach(element => {
-            let song = new Song(element.id, element.title, element.pronunciation, GetSongTag(element.id), GetAssetbundleName(element.id));
-            processedSongs.push(song);
+            // There is two versions of Intense Voice, normal and a limited edition append full length one. 
+            // Filter duplicates, otherwise there are two options in the drop down and one is wrong.
+            if (processedSongs.find((song) => song.pronunciation == element.pronunciation)) {
+                console.log("Duplicate song " + element.title);
+            } else {
+
+                let song = new Song(element.id, element.title, element.pronunciation, GetSongTag(element.id), GetAssetbundleName(element.id));
+                processedSongs.push(song);
+            }
+
         });
         console.log("Processed Songs")
         console.log(processedSongs);

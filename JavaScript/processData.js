@@ -1,4 +1,126 @@
-var ProcessData;(_ProcessData=>{let musics,musicVocals,musicTags,processedSongs;async function DownloadFromDatabase(){const baseDataSourceURL="https://raw.githubusercontent.com/Sekai-World/sekai-master-db-en-diff/refs/heads/main/",musicsFileName="musics.json",musicsTagsFileName="musicTags.json",musicsVocalsFileName="musicVocals.json";let response;console.log("Musics"),response=await fetch(baseDataSourceURL+musicsFileName),DownloadFile(musicsFileName,await response.text()),console.log("Music Tags"),response=await fetch(baseDataSourceURL+musicsTagsFileName),DownloadFile(musicsTagsFileName,await response.text()),console.log("Music Vocals"),response=await fetch(baseDataSourceURL+musicsVocalsFileName),DownloadFile(musicsVocalsFileName,await response.text())}_ProcessData.DownloadFromDatabase=DownloadFromDatabase;async function LoadJSON(){let response;console.log("Musics"),response=await fetch("JSON/musics.json"),musics=await response.json(),console.log(musics),console.log("Music Tags"),response=await fetch("JSON/musicTags.json"),musicTags=await response.json(),console.log(musicTags),console.log("Music Vocals"),response=await fetch("JSON/musicVocals.json"),musicVocals=await response.json(),console.log(musicVocals)}_ProcessData.LoadJSON=LoadJSON;function ProcessData2(){processedSongs=[],musics.forEach(element=>{let song=new Song(element.id,element.title,element.pronunciation,GetSongTag(element.id),GetAssetbundleName(element.id));processedSongs.push(song)}),console.log("Processed Songs"),console.log(processedSongs)}_ProcessData.ProcessData=ProcessData2;function GetSongTag(id){const filtered=musicTags.filter(({musicId,musicTag})=>musicId==id&&musicTag!="all");let uniqueItems=[...new Set(filtered)];return uniqueItems.length==1?uniqueItems[0].musicTag:(uniqueItems=uniqueItems.filter(({musicTag})=>musicTag!="vocaloid"&&musicTag!="other"),uniqueItems.length==0?Unit.other:uniqueItems.length==1?uniqueItems[0].musicTag:Unit.all)}function GetAssetbundleName(id){const sekaiVocalInfo=musicVocals.find(({musicId,musicVocalType})=>musicId==id&&musicVocalType=="sekai");if(sekaiVocalInfo)return sekaiVocalInfo.assetbundleName;{const otherVocalInfo=musicVocals.find(({musicId})=>musicId==id);return otherVocalInfo?otherVocalInfo.assetbundleName:(alert("error soz"),"ERROR: couldn't get vocal information")}}function MakeAndDownloadFile(){DownloadFile("songList.ts",MakeScriptText(processedSongs))}_ProcessData.MakeAndDownloadFile=MakeAndDownloadFile;function MakeScriptText(songs){let text=`const SONGS_LAST_UPDATED = "${new Date().toDateString()}";
-const songs: Song[] = [
-`;return songs.forEach(item=>{let line=`new Song(${item.id}, \`${item.displayName}\`, "${item.pronunciation}", "${item.unit}", "${item.assetbundleName}"),
-`;text+=line}),text+="];",text}function DownloadFile(filename,text){var element=document.createElement("a");element.setAttribute("href","data:text/plain;charset=utf-8,"+encodeURIComponent(text)),element.setAttribute("download",filename),element.style.display="none",document.body.appendChild(element),element.click(),document.body.removeChild(element)}})(ProcessData||={});
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var ProcessData;
+(function (ProcessData_1) {
+    let musics;
+    let musicVocals;
+    let musicTags;
+    let processedSongs;
+    function DownloadFromDatabase() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const baseDataSourceURL = "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-en-diff/refs/heads/main/";
+            const musicsFileName = "musics.json";
+            const musicsTagsFileName = "musicTags.json";
+            const musicsVocalsFileName = "musicVocals.json";
+            let response;
+            console.log("Musics");
+            response = yield fetch(baseDataSourceURL + musicsFileName);
+            DownloadFile(musicsFileName, yield response.text());
+            console.log("Music Tags");
+            response = yield fetch(baseDataSourceURL + musicsTagsFileName);
+            DownloadFile(musicsTagsFileName, yield response.text());
+            console.log("Music Vocals");
+            response = yield fetch(baseDataSourceURL + musicsVocalsFileName);
+            DownloadFile(musicsVocalsFileName, yield response.text());
+        });
+    }
+    ProcessData_1.DownloadFromDatabase = DownloadFromDatabase;
+    function LoadJSON() {
+        return __awaiter(this, void 0, void 0, function* () {
+            let response;
+            console.log("Musics");
+            response = yield fetch("JSON/musics.json");
+            musics = yield response.json();
+            console.log(musics);
+            console.log("Music Tags");
+            response = yield fetch("JSON/musicTags.json");
+            musicTags = yield response.json();
+            console.log(musicTags);
+            console.log("Music Vocals");
+            response = yield fetch("JSON/musicVocals.json");
+            musicVocals = yield response.json();
+            console.log(musicVocals);
+        });
+    }
+    ProcessData_1.LoadJSON = LoadJSON;
+    function ProcessData() {
+        processedSongs = [];
+        musics.forEach(element => {
+            if (processedSongs.find((song) => song.pronunciation == element.pronunciation)) {
+                console.log("Duplicate song " + element.title);
+            }
+            else {
+                let song = new Song(element.id, element.title, element.pronunciation, GetSongTag(element.id), GetAssetbundleName(element.id));
+                processedSongs.push(song);
+            }
+        });
+        console.log("Processed Songs");
+        console.log(processedSongs);
+    }
+    ProcessData_1.ProcessData = ProcessData;
+    function GetSongTag(id) {
+        const filtered = musicTags.filter(({ musicId, musicTag }) => musicId == id && musicTag != "all");
+        let uniqueItems = [...new Set(filtered)];
+        if (uniqueItems.length == 1) {
+            return uniqueItems[0].musicTag;
+        }
+        else {
+            uniqueItems = uniqueItems.filter(({ musicTag }) => musicTag != 'vocaloid' && musicTag != 'other');
+            if (uniqueItems.length == 0) {
+                return Unit.other;
+            }
+            else if (uniqueItems.length == 1) {
+                return uniqueItems[0].musicTag;
+            }
+            else {
+                return Unit.all;
+            }
+        }
+    }
+    function GetAssetbundleName(id) {
+        const sekaiVocalInfo = musicVocals.find(({ musicId, musicVocalType }) => musicId == id && musicVocalType == "sekai");
+        if (sekaiVocalInfo) {
+            return sekaiVocalInfo.assetbundleName;
+        }
+        else {
+            const otherVocalInfo = musicVocals.find(({ musicId }) => musicId == id);
+            if (otherVocalInfo) {
+                return otherVocalInfo.assetbundleName;
+            }
+            else {
+                alert("error soz");
+                return "ERROR: couldn't get vocal information";
+            }
+        }
+    }
+    function MakeAndDownloadFile() {
+        DownloadFile("songList.ts", MakeScriptText(processedSongs));
+    }
+    ProcessData_1.MakeAndDownloadFile = MakeAndDownloadFile;
+    function MakeScriptText(songs) {
+        let text = `const SONGS_LAST_UPDATED = "${new Date().toDateString()}";\nconst songs: Song[] = [\n`;
+        songs.forEach(item => {
+            let line = `new Song(${item.id}, \`${item.displayName}\`, "${item.pronunciation}", "${item.unit}", "${item.assetbundleName}"),\n`;
+            text += line;
+        });
+        text += "];";
+        return text;
+    }
+    function DownloadFile(filename, text) {
+        var element = document.createElement('a');
+        element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+        element.setAttribute('download', filename);
+        element.style.display = 'none';
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+    }
+})(ProcessData || (ProcessData = {}));

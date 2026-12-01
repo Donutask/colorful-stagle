@@ -49,7 +49,8 @@ namespace ChoicesManager {
     // Used for unit hint and the song filter
     export function FilterChoicesToUnits(units: Unit[]) {
         if (choices == null) { return; }
-
+        // No filter defined = everything
+        if (units == null || units.length <= 0) { return; }
         //@ts-expect-error Choice is any because no types defined
         let filteredChoices = choiceList.filter((c) => units.includes(c.customProperties.unitId));
 
