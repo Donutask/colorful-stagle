@@ -166,6 +166,7 @@ header {
 .japaneseTitle {
     font-style: normal;
     font-size: smaller;
+    display: var(--japaneseTitleDisplay, "none");
 }
 
 a {

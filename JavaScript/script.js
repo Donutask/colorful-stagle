@@ -21,6 +21,7 @@ var Game;
     const playAgainButton = document.getElementById("newGame");
     const dailyDayLabel = document.getElementById("dayLabel");
     Game.aboutDialogue = document.getElementById("aboutDialogue");
+    const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles");
     const unitFilterButton = document.getElementById("unitFilterButton");
     Game.musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
     Game.jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/";
@@ -28,12 +29,14 @@ var Game;
     const dailyCompletionKey = "dailyCompletionDate";
     const dailyGuessesKey = "dailyGuessCount";
     Game.unitFilterKey = "unitFilters";
-    const testingMode = false;
+    const showJapaneseKey = "japaneseTitles";
+    const testingMode = true;
     let chosenSong;
     Game.guessCount = 0;
     let currentAllowedPlaybackSeconds = 1;
     let unlimitedMode = false;
     let hasDoneDaily = false;
+    Game.showJapaneseTitles = false;
     function UtcDate() {
         const now = new Date();
         const utc = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
@@ -275,6 +278,9 @@ var Game;
             }
         }
     }
+    function UpdateJapaneseTitlesVisibility() {
+        document.documentElement.style.setProperty("--japaneseTitleDisplay", Game.showJapaneseTitles ? "inline" : "none");
+    }
     audioPlayer.addEventListener("timeupdate", () => {
         if (audioPlayer.currentTime > currentAllowedPlaybackSeconds) {
             audioPlayer.currentTime = currentAllowedPlaybackSeconds;
@@ -295,7 +301,7 @@ var Game;
         Game.guessButton.disabled = false;
     });
     window.addEventListener("load", () => {
-        var _a, _b;
+        var _a, _b, _c;
         winScreen.hidden = false;
         artworkViewerButton.hidden = false;
         let unitFilterJson = (_a = localStorage.getItem(Game.unitFilterKey)) !== null && _a !== void 0 ? _a : "[]";
@@ -306,6 +312,14 @@ var Game;
             Game.guessCount = parseInt((_b = localStorage.getItem(dailyGuessesKey)) !== null && _b !== void 0 ? _b : "0");
             MakeResultsScreen();
         }
+        Game.showJapaneseTitles = ((_c = localStorage.getItem(showJapaneseKey)) !== null && _c !== void 0 ? _c : "false") == "true";
+        japaneseTitlesCheckbox.checked = Game.showJapaneseTitles;
+        japaneseTitlesCheckbox.addEventListener("change", () => {
+            Game.showJapaneseTitles = japaneseTitlesCheckbox.checked;
+            localStorage.setItem(showJapaneseKey, Game.showJapaneseTitles ? "true" : "false");
+            UpdateJapaneseTitlesVisibility();
+        });
+        UpdateJapaneseTitlesVisibility();
         ChoicesManager.MakeChoices();
     });
     document.getElementById("lastUpdated").innerText = "Song List Last Updated: " + SONGS_LAST_UPDATED;

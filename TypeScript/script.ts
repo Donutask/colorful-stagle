@@ -24,7 +24,7 @@ namespace Game {
     const dailyDayLabel = document.getElementById("dayLabel") as HTMLElement;
 
     export const aboutDialogue = document.getElementById("aboutDialogue") as HTMLDialogElement;
-
+    const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles") as HTMLInputElement;
     const unitFilterButton = document.getElementById("unitFilterButton") as HTMLButtonElement;
 
     // CONSTANTS
@@ -35,9 +35,10 @@ namespace Game {
     const dailyCompletionKey = "dailyCompletionDate";
     const dailyGuessesKey = "dailyGuessCount";
     export const unitFilterKey = "unitFilters";
+    const showJapaneseKey = "japaneseTitles";
 
     // DEBUGGING
-    const testingMode = false;
+    const testingMode = true;
 
     // GAME PARAMETERS
     let chosenSong: Song;
@@ -45,6 +46,7 @@ namespace Game {
     let currentAllowedPlaybackSeconds = 1;
     let unlimitedMode = false;
     let hasDoneDaily = false;
+    export let showJapaneseTitles: boolean = false;
 
 
     function UtcDate(): Date {
@@ -316,6 +318,10 @@ namespace Game {
         }
     }
 
+    function UpdateJapaneseTitlesVisibility() {
+        document.documentElement.style.setProperty("--japaneseTitleDisplay", showJapaneseTitles ? "inline" : "none")
+    }
+
     // Restrict playback to small parts
     audioPlayer.addEventListener("timeupdate", () => {
         if (audioPlayer.currentTime > currentAllowedPlaybackSeconds) {
@@ -358,6 +364,15 @@ namespace Game {
             guessCount = parseInt(localStorage.getItem(dailyGuessesKey) ?? "0");
             MakeResultsScreen();
         }
+
+        showJapaneseTitles = (localStorage.getItem(showJapaneseKey) ?? "false") == "true";
+        japaneseTitlesCheckbox.checked = showJapaneseTitles;
+        japaneseTitlesCheckbox.addEventListener("change", () => {
+            showJapaneseTitles = japaneseTitlesCheckbox.checked;
+            localStorage.setItem(showJapaneseKey, showJapaneseTitles ? "true" : "false");
+            UpdateJapaneseTitlesVisibility();
+        });
+        UpdateJapaneseTitlesVisibility();
 
         ChoicesManager.MakeChoices();
     });
