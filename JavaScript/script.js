@@ -24,6 +24,7 @@ var Game;
     const dailyDayLabel = document.getElementById("dayLabel");
     Game.aboutDialogue = document.getElementById("aboutDialogue");
     const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles");
+    const showRubyCheckbox = document.getElementById("showRubyText");
     const unitFilterButton = document.getElementById("unitFilterButton");
     Game.musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
     Game.jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/";
@@ -39,6 +40,7 @@ var Game;
     let unlimitedMode = false;
     let hasDoneDaily = false;
     Game.showJapaneseTitles = false;
+    Game.showRubyText = false;
     let guessElements;
     let failed = false;
     function UtcDate() {
@@ -282,6 +284,22 @@ var Game;
     }
     function UpdateJapaneseTitlesVisibility() {
         document.documentElement.style.setProperty("--japaneseTitleDisplay", Game.showJapaneseTitles ? "inline" : "none");
+        document.documentElement.style.setProperty("--rubyDisplay", Game.showRubyText ? "ruby-text" : "none");
+    }
+    function SaveJapaneseSettings() {
+        let value;
+        if (Game.showJapaneseTitles) {
+            if (Game.showRubyText) {
+                value = "ruby";
+            }
+            else {
+                value = "true";
+            }
+        }
+        else {
+            value = 'false';
+        }
+        localStorage.setItem(showJapaneseKey, value);
     }
     window.addEventListener("load", () => {
         var _a, _b, _c;
@@ -295,11 +313,19 @@ var Game;
             Game.guessCount = parseInt((_b = localStorage.getItem(dailyGuessesKey)) !== null && _b !== void 0 ? _b : "0");
             MakeResultsScreen();
         }
-        Game.showJapaneseTitles = ((_c = localStorage.getItem(showJapaneseKey)) !== null && _c !== void 0 ? _c : "false") == "true";
+        const japaneseSettingValue = (_c = localStorage.getItem(showJapaneseKey)) !== null && _c !== void 0 ? _c : "false";
+        Game.showJapaneseTitles = japaneseSettingValue == "true" || japaneseSettingValue == "ruby";
+        Game.showRubyText = japaneseSettingValue == "ruby";
         japaneseTitlesCheckbox.checked = Game.showJapaneseTitles;
         japaneseTitlesCheckbox.addEventListener("change", () => {
             Game.showJapaneseTitles = japaneseTitlesCheckbox.checked;
-            localStorage.setItem(showJapaneseKey, Game.showJapaneseTitles ? "true" : "false");
+            SaveJapaneseSettings();
+            UpdateJapaneseTitlesVisibility();
+        });
+        showRubyCheckbox.checked = Game.showRubyText;
+        showRubyCheckbox.addEventListener("change", () => {
+            Game.showRubyText = showRubyCheckbox.checked;
+            SaveJapaneseSettings();
             UpdateJapaneseTitlesVisibility();
         });
         UpdateJapaneseTitlesVisibility();

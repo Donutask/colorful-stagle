@@ -201,7 +201,11 @@ header {
 .japaneseTitle {
     font-style: normal;
     font-size: smaller;
-    display: var(--japaneseTitleDisplay, "none");
+    display: var(--japaneseTitleDisplay, none);
+}
+
+rt {
+    display: var(--rubyDisplay, none);
 }
 
 a {

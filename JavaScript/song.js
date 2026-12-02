@@ -59,12 +59,26 @@ class Song {
     GetUnitIconHTML() {
         return `<img class='unitIcon' src='Images/unit_icons/${this.unit}.svg'>`;
     }
-    GetSongLabelHTML() {
+    GetJapaneseHTML() {
         let japanese = "";
         if (this.japaneseName != "" && this.japaneseName != this.displayName) {
-            japanese = " <i class=japaneseTitle>「" + this.japaneseName + "」</i>";
+            let innerRuby = "";
+            if (this.japanesePronunciation != null && (this.japaneseName != this.japanesePronunciation)) {
+                innerRuby = `<rp>(</rp><rt>${this.japanesePronunciation}</rt><rp>)</rp>`;
+            }
+            let markupName = "";
+            if (innerRuby) {
+                markupName = "<ruby lang='ja'>" + this.japaneseName + innerRuby + "</ruby>";
+            }
+            else {
+                markupName = this.japaneseName;
+            }
+            japanese = " <i class=japaneseTitle>「" + markupName + "」</i>";
         }
-        return this.GetUnitIconHTML() + this.displayName + japanese;
+        return japanese;
+    }
+    GetSongLabelHTML() {
+        return this.GetUnitIconHTML() + this.displayName + this.GetJapaneseHTML();
     }
 }
 var Unit;

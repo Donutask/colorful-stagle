@@ -27,6 +27,7 @@ namespace Game {
 
     export const aboutDialogue = document.getElementById("aboutDialogue") as HTMLDialogElement;
     const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles") as HTMLInputElement;
+    const showRubyCheckbox = document.getElementById("showRubyText") as HTMLInputElement;
     const unitFilterButton = document.getElementById("unitFilterButton") as HTMLButtonElement;
 
     // CONSTANTS
@@ -49,6 +50,7 @@ namespace Game {
     let unlimitedMode = false;
     let hasDoneDaily = false;
     export let showJapaneseTitles: boolean = false;
+    export let showRubyText: boolean = false;
     let guessElements: HTMLElement[];
     let failed: boolean = false;
 
@@ -324,7 +326,23 @@ namespace Game {
     }
 
     function UpdateJapaneseTitlesVisibility() {
-        document.documentElement.style.setProperty("--japaneseTitleDisplay", showJapaneseTitles ? "inline" : "none")
+        document.documentElement.style.setProperty("--japaneseTitleDisplay", showJapaneseTitles ? "inline" : "none");
+        document.documentElement.style.setProperty("--rubyDisplay", showRubyText ? "ruby-text" : "none");
+    }
+
+    function SaveJapaneseSettings() {
+        let value;
+        if (showJapaneseTitles) {
+            if (showRubyText) {
+                value = "ruby";
+            } else {
+                value = "true";
+            }
+        } else {
+            value = 'false';
+        }
+        localStorage.setItem(showJapaneseKey, value);
+
     }
 
     // When page loads, get a song
@@ -345,11 +363,19 @@ namespace Game {
             MakeResultsScreen();
         }
 
-        showJapaneseTitles = (localStorage.getItem(showJapaneseKey) ?? "false") == "true";
+        const japaneseSettingValue = localStorage.getItem(showJapaneseKey) ?? "false";
+        showJapaneseTitles = japaneseSettingValue == "true" || japaneseSettingValue == "ruby";
+        showRubyText = japaneseSettingValue == "ruby";
         japaneseTitlesCheckbox.checked = showJapaneseTitles;
         japaneseTitlesCheckbox.addEventListener("change", () => {
             showJapaneseTitles = japaneseTitlesCheckbox.checked;
-            localStorage.setItem(showJapaneseKey, showJapaneseTitles ? "true" : "false");
+            SaveJapaneseSettings();
+            UpdateJapaneseTitlesVisibility();
+        });
+        showRubyCheckbox.checked = showRubyText;
+        showRubyCheckbox.addEventListener("change", () => {
+            showRubyText = showRubyCheckbox.checked;
+            SaveJapaneseSettings();
             UpdateJapaneseTitlesVisibility();
         });
         UpdateJapaneseTitlesVisibility();
