@@ -129,8 +129,9 @@ header {
 }
 
 #guesses {
+    margin: 0 5px;
+    padding: 0;
     list-style-position: inside;
-    margin: 0 25px;
     list-style-type: guessNumber;
 }
 
@@ -246,7 +247,7 @@ a:hover,
 }
 
 .hint {
-    height: 100%;
+    height: 30px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -493,6 +494,10 @@ small {
     .unitFilterLabel {
         font-size: 1.3em;
     }
+
+    .guess {
+        padding: 5px;
+    }
 }
 
 @media (max-width: 400px) {
@@ -510,6 +515,12 @@ small {
 
     .unitFilterLabel {
         font-size: 1.1em;
+    }
+
+    #hintRow {
+        flex-direction: column;
+        height: 65px;
+        gap: 5px;
     }
 }
 
