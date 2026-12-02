@@ -50,7 +50,7 @@ namespace CharacterPicker {
         const base = stickerCharacter.GetCharacterStickerBaseURL();
 
         let additional = "";
-        if (guessCount >= Game.maxGuesses) {
+        if (guessCount > Game.maxGuesses) {
             additional = "fail";
         } else if (guessCount >= highGuessCountThreshold) {
             additional = "high";

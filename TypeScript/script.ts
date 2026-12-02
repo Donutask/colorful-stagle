@@ -50,6 +50,7 @@ namespace Game {
     let hasDoneDaily = false;
     export let showJapaneseTitles: boolean = false;
     let guessElements: HTMLElement[];
+    let failed: boolean = false;
 
 
     function UtcDate(): Date {
@@ -136,8 +137,13 @@ namespace Game {
             artworkViewerButton.classList.remove("hidden");
             artworkDialogueImg.src = chosenSong.GetJacketURL();
         } else if (guessCount >= maxGuesses) {
-            MakeResultsScreen();
+            Fail();
         }
+    }
+
+    function Fail() {
+        failed = true;
+        MakeResultsScreen();
     }
 
     function MakeGuessList() {
@@ -149,7 +155,7 @@ namespace Game {
             "+8s",
             "Unit",
             "Artwork",
-            "Game Over"
+            "Last Guess"
         ]
 
         guessElements = [];
@@ -193,7 +199,8 @@ namespace Game {
 
         AudioPlayer.SetAllowedPlayback(Infinity);
 
-        if (guessCount >= maxGuesses) {
+        if (failed) {
+            guessCount = Infinity;
             winHeading.innerHTML = `The song was...`;
         } else {
             if (guessCount == 1) {
@@ -259,13 +266,14 @@ namespace Game {
         AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
 
         guessCount = 0;
+        failed = false;
         ResetGuessList();
 
         DeselectSong();
         if (SongFilter.HasFilter()) {
-            ChoicesManager.ResetChoices();
-        } else {
             ChoicesManager.FilterChoicesToUnits(SongFilter.unitFilters);
+        } else {
+            ChoicesManager.ResetChoices();
         }
 
         if (testingMode) {

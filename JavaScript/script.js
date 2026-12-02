@@ -40,6 +40,7 @@ var Game;
     let hasDoneDaily = false;
     Game.showJapaneseTitles = false;
     let guessElements;
+    let failed = false;
     function UtcDate() {
         const now = new Date();
         const utc = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
@@ -116,8 +117,12 @@ var Game;
             artworkDialogueImg.src = chosenSong.GetJacketURL();
         }
         else if (Game.guessCount >= Game.maxGuesses) {
-            MakeResultsScreen();
+            Fail();
         }
+    }
+    function Fail() {
+        failed = true;
+        MakeResultsScreen();
     }
     function MakeGuessList() {
         guessList.innerHTML = "";
@@ -127,7 +132,7 @@ var Game;
             "+8s",
             "Unit",
             "Artwork",
-            "Game Over"
+            "Last Guess"
         ];
         guessElements = [];
         for (let i = 0; i < Game.maxGuesses; i++) {
@@ -165,7 +170,8 @@ var Game;
         contentContainer.style.setProperty("height", "100%");
         hintRow.classList.add("hidden");
         AudioPlayer.SetAllowedPlayback(Infinity);
-        if (Game.guessCount >= Game.maxGuesses) {
+        if (failed) {
+            Game.guessCount = Infinity;
             winHeading.innerHTML = `The song was...`;
         }
         else {
@@ -223,13 +229,14 @@ var Game;
         artworkViewerButton.classList.add("hidden");
         AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
         Game.guessCount = 0;
+        failed = false;
         ResetGuessList();
         DeselectSong();
         if (SongFilter.HasFilter()) {
-            ChoicesManager.ResetChoices();
+            ChoicesManager.FilterChoicesToUnits(SongFilter.unitFilters);
         }
         else {
-            ChoicesManager.FilterChoicesToUnits(SongFilter.unitFilters);
+            ChoicesManager.ResetChoices();
         }
         if (testingMode) {
             chosenSong = songs.filter(({ id }) => id == 184)[0];
