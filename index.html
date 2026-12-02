@@ -22,17 +22,18 @@
 <body>
     <div id="content">
         <header class="layoutFlexItem">
-            <!-- You need to scroll the title, otherwise it will try to focus on the links in the credits. -->
-            <button class="headerButton" id="aboutButton"
-                onclick="new function (){Game.aboutDialogue.showModal(); document.getElementById('howToPlayTitle').scrollIntoView();}">
-                <img class="headerButtonImg" src="Images/ui_icons/info.svg" alt="About">
-            </button>
             <h1 id="title">Colorful Stagle!</h1>
+
             <button class="headerButton" id="unitFilterButton" onclick="SongFilter.OpenSongFilter()">
                 <img class="headerButtonImg" src="Images/ui_icons/playlist.svg" alt="Song Selection">
             </button>
             <button class="headerButton" id="characterPickerButton" onclick="CharacterPicker.ShowPicker()">
                 <img class="headerButtonImg" src="Images/ui_icons/user-switch.svg" alt="Character">
+            </button>
+            <!-- You need to scroll the title, otherwise it will try to focus on the links in the credits. -->
+            <button class="headerButton" id="aboutButton"
+                onclick="new function (){Game.aboutDialogue.showModal(); document.getElementById('howToPlayTitle').scrollIntoView();}">
+                <img class="headerButtonImg" src="Images/ui_icons/info.svg" alt="About">
             </button>
         </header>
         <div class="layoutFlexItem" id="songContent">
@@ -47,8 +48,6 @@
                     <div class="audioMarker" id="audioMarker_1"></div>
                     <div class="audioMarker" id="audioMarker_2"></div>
                     <div class="audioMarker" id="audioMarker_3"></div>
-                    <div class="audioMarker" id="audioMarker_4"></div>
-
                 </div>
                 <p id="audioAllowedLength">1s</p>
             </div>
@@ -57,12 +56,12 @@
             <div id="hintRow">
                 <span class="hint">
                     <p>Unit:</p>
-                    <p id="unitHintLocked" class="hintLocked">🔒 Guess 5</p>
+                    <p id="unitHintLocked" class="hintLocked">🔒 Guess 4</p>
                     <p id="unitHint"></p>
                 </span>
                 <span class="hint">
                     <p>Artwork:</p>
-                    <p id="artworkHintLocked" class="hintLocked">🔒 Guess 6</p>
+                    <p id="artworkHintLocked" class="hintLocked">🔒 Guess 5</p>
                     <button id="viewArtworkButton" class="hidden" hidden onclick="Game.ViewArtwork()">
                         <img src="Images/ui_icons/image.svg" alt="">
                         <p>View</p>

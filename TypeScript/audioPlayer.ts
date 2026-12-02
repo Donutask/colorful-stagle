@@ -1,12 +1,14 @@
 namespace AudioPlayer {
     export const audioMedia = document.getElementById("audio") as HTMLAudioElement;
+    const playerContainer = document.getElementById("audioInterface") as HTMLElement;
     const playerButton = document.getElementById("audioPlay") as HTMLButtonElement;
     const playerButtonImg = document.getElementById("audioPlayImg") as HTMLImageElement;
 
     const playerSeek = document.getElementById("audioSeek") as HTMLInputElement;
-    const audioMarkers = document.getElementsByClassName("audioMarker");
 
     const playerLength = document.getElementById("audioAllowedLength") as HTMLElement;
+
+    const loadingText = document.getElementById("loadingMusic") as HTMLElement;
 
     export let currentAllowedPlaybackSeconds: number;
 
@@ -16,9 +18,12 @@ namespace AudioPlayer {
 
     audioMedia.addEventListener("timeupdate", () => {
         playerSeek.value = audioMedia.currentTime.toString();
+        UpdateSliderCSS();
 
         if (audioMedia.currentTime > currentAllowedPlaybackSeconds) {
             audioMedia.currentTime = currentAllowedPlaybackSeconds;
+            SetPauseState(false);
+        } else if (audioMedia.currentTime >= audioMedia.duration) {
             SetPauseState(false);
         }
     })
@@ -30,6 +35,20 @@ namespace AudioPlayer {
         }
     });
 
+
+    // Hide loading when done loading
+    audioMedia.addEventListener("loadeddata", () => {
+        loadingText.innerText = "";
+        loadingText.classList.remove("loadingAnimated");
+        loadingText.classList.add("hidden");
+        playerContainer.classList.remove("hidden");
+        Game.guessButton.disabled = false;
+
+        SetPauseState(false);
+        SetAllowedPlayback(currentAllowedPlaybackSeconds);
+    });
+
+
     playerSeek.addEventListener("input", () => {
         let value = parseFloat(playerSeek.value);
         if (value > currentAllowedPlaybackSeconds) {
@@ -38,7 +57,13 @@ namespace AudioPlayer {
         }
 
         audioMedia.currentTime = value;
+        UpdateSliderCSS();
     })
+
+    function UpdateSliderCSS() {
+        playerSeek.style.setProperty("--progress", ((parseFloat(playerSeek.value) / parseFloat(playerSeek.max)) * 100) + "%")
+
+    }
 
     function SetPauseState(doPlay: boolean) {
         const baseURL = "Images/ui_icons/"
@@ -63,11 +88,16 @@ namespace AudioPlayer {
         currentAllowedPlaybackSeconds = seconds;
 
         if (seconds == Infinity) {
+            // When audio finishes loading, it will recall this function
+            if (isNaN(audioMedia.duration)) { return; }
+
             playerSeek.max = audioMedia.duration.toString();
             playerLength.innerText = Math.round(audioMedia.duration) + "s";
             document.documentElement.style.setProperty("--audioMarkersVisibility", "hidden");
         } else {
-            playerSeek.max = "15";
+            // some are shorter than 15s :(
+            //eg Butterfly on Your Right Shoulder
+            playerSeek.max = (!isNaN(audioMedia.duration) && audioMedia.duration >= 15) ? "15" : audioMedia.duration.toString();
             playerLength.innerText = seconds + "s";
             document.documentElement.style.setProperty("--audioMarkersVisibility", "visible");
         }
@@ -75,6 +105,15 @@ namespace AudioPlayer {
 
     export function IncreaseAllowedPlayback(addSeconds: number) {
         SetAllowedPlayback(currentAllowedPlaybackSeconds + addSeconds);
+    }
+
+    export function ShowLoading() {
+
+        loadingText.hidden = false;
+        loadingText.innerText = "Loading song. Please wait...";
+        loadingText.classList.remove("hidden");
+        loadingText.classList.add("loadingAnimated")
+        playerContainer.classList.add("hidden");
     }
 
 }

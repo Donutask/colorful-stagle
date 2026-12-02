@@ -4,11 +4,11 @@ namespace Game {
     const gameScreen = document.getElementById("gameContainer") as HTMLElement;
     const gameTitle = document.getElementById("title") as HTMLElement;
     const guessInterface = document.getElementById("guessingInterface") as HTMLElement;
-    const loadingText = document.getElementById("loadingMusic") as HTMLElement;
     const guessList = document.getElementById("guesses") as HTMLElement;
     const guessTemplate = document.getElementById("guessTemplate") as HTMLTemplateElement;
     export const guessButton = document.getElementById("guessButton") as HTMLButtonElement;
 
+    const hintRow = document.getElementById("hintRow") as HTMLElement;
     const unitHint = document.getElementById("unitHint") as HTMLElement;
     const unitHintLocked = document.getElementById("unitHintLocked") as HTMLElement;
     const artworkViewerLocked = document.getElementById("artworkHintLocked") as HTMLElement;
@@ -83,10 +83,6 @@ namespace Game {
 
     export function Guess() {
         guessCount++;
-        if (guessCount > maxGuesses) {
-            MakeResultsScreen();
-            return;
-        }
 
         let guessElement = guessElements[guessCount - 1];
         guessElement.classList.add("guessMade");
@@ -124,24 +120,23 @@ namespace Game {
             AudioPlayer.IncreaseAllowedPlayback(2);
         }
         else if (guessCount == 2) {
-            AudioPlayer.IncreaseAllowedPlayback(2);
+            AudioPlayer.IncreaseAllowedPlayback(4);
         }
         else if (guessCount == 3) {
-            AudioPlayer.IncreaseAllowedPlayback(5);
+            AudioPlayer.IncreaseAllowedPlayback(8);
         }
         else if (guessCount == 4) {
-            AudioPlayer.IncreaseAllowedPlayback(5);
-        }
-        else if (guessCount == 5) {
             // unit
             ChoicesManager.FilterChoicesToUnits([chosenSong.unit]);
             unitHint.innerHTML = chosenSong.GetUnitIconHTML() + chosenSong.GetUnitDisplayName();
             unitHintLocked.classList.add("hidden");
-        } else if (guessCount == 6) {
+        } else if (guessCount == 5) {
             // jacket
             artworkViewerLocked.classList.add("hidden");
             artworkViewerButton.classList.remove("hidden");
             artworkDialogueImg.src = chosenSong.GetJacketURL();
+        } else if (guessCount >= maxGuesses) {
+            MakeResultsScreen();
         }
     }
 
@@ -150,11 +145,11 @@ namespace Game {
 
         const hints = [
             "+2s",
-            "+2s",
-            "+5s",
-            "+5s",
+            "+4s",
+            "+8s",
             "Unit",
-            "Artwork"
+            "Artwork",
+            "Game Over"
         ]
 
         guessElements = [];
@@ -194,10 +189,11 @@ namespace Game {
         winScreen.classList.remove("hidden");
         artworkViewerButton.classList.add("hidden");
         contentContainer.style.setProperty("height", "100%");
+        hintRow.classList.add("hidden");
 
         AudioPlayer.SetAllowedPlayback(Infinity);
 
-        if (guessCount > maxGuesses) {
+        if (guessCount >= maxGuesses) {
             winHeading.innerHTML = `The song was...`;
         } else {
             if (guessCount == 1) {
@@ -248,14 +244,13 @@ namespace Game {
             unlimitedMode = true;
         }
 
-        loadingText.hidden = false;
+        AudioPlayer.ShowLoading();
+
         guessButton.disabled = true;
         artworkDialogueImg.src = "";
-        loadingText.innerText = "Loading song. Please wait...";
-        loadingText.classList.remove("hidden");
-        loadingText.classList.add("loadingAnimated")
         contentContainer.style.setProperty("height", "100dvh");
 
+        hintRow.classList.remove("hidden");
         unitHint.textContent = "";
         unitHintLocked.classList.remove("hidden");
         artworkViewerLocked.classList.remove("hidden");
@@ -323,14 +318,6 @@ namespace Game {
     function UpdateJapaneseTitlesVisibility() {
         document.documentElement.style.setProperty("--japaneseTitleDisplay", showJapaneseTitles ? "inline" : "none")
     }
-
-    // Hide loading when done loading
-    AudioPlayer.audioMedia.addEventListener("loadeddata", () => {
-        loadingText.innerText = "";
-        loadingText.classList.remove("loadingAnimated");
-        loadingText.classList.add("hidden");
-        guessButton.disabled = false;
-    });
 
     // When page loads, get a song
     window.addEventListener("load", () => {
