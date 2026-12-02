@@ -33,7 +33,7 @@ var Game;
     const dailyGuessesKey = "dailyGuessCount";
     Game.unitFilterKey = "unitFilters";
     const showJapaneseKey = "japaneseTitles";
-    const testingMode = true;
+    const testingMode = false;
     let chosenSong;
     Game.guessCount = 0;
     let unlimitedMode = false;
@@ -179,7 +179,7 @@ var Game;
                 winHeading.innerHTML = `You got the song in <b>${Game.guessCount}</b> guesses` + (Game.guessCount >= CharacterPicker.highGuessCountThreshold ? "." : "!");
             }
         }
-        winTitle.textContent = chosenSong.displayName;
+        winTitle.innerHTML = chosenSong.GetSongLabelHTML();
         if (testingMode) {
             winImage.src = "Images/loading_jacket.svg";
         }

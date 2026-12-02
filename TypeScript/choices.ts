@@ -9,16 +9,11 @@ namespace ChoicesManager {
     export function MakeChoices() {
         choiceList = [];
         songs.forEach(song => {
-            let japanese = "";
-            // Show japanese title, if it exists (some songs exclusive to en) and it is distinct.
-            // Hiding the title is done through css
-            if (song.japaneseName != "" && song.japaneseName != song.displayName) {
-                japanese = " <i class=japaneseTitle>「" + song.japaneseName + "」</i>"
-            }
+
 
             choiceList.push({
                 value: song.id,
-                label: song.GetUnitIconHTML() + song.displayName + japanese,
+                label: song.GetSongLabelHTML(),
                 customProperties: {
                     title: song.displayName,
                     unit: song.GetUnitDisplayName(),

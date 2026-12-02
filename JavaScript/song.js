@@ -59,6 +59,13 @@ class Song {
     GetUnitIconHTML() {
         return `<img class='unitIcon' src='Images/unit_icons/${this.unit}.svg'>`;
     }
+    GetSongLabelHTML() {
+        let japanese = "";
+        if (this.japaneseName != "" && this.japaneseName != this.displayName) {
+            japanese = " <i class=japaneseTitle>「" + this.japaneseName + "」</i>";
+        }
+        return this.GetUnitIconHTML() + this.displayName + japanese;
+    }
 }
 var Unit;
 (function (Unit) {

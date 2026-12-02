@@ -41,7 +41,7 @@ namespace Game {
     const showJapaneseKey = "japaneseTitles";
 
     // DEBUGGING
-    const testingMode = true;
+    const testingMode = false;
 
     // GAME PARAMETERS
     let chosenSong: Song;
@@ -205,7 +205,7 @@ namespace Game {
             }
         }
 
-        winTitle.textContent = chosenSong.displayName;
+        winTitle.innerHTML = chosenSong.GetSongLabelHTML();
 
         if (testingMode) {
             winImage.src = "Images/loading_jacket.svg";

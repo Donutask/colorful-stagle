@@ -10,7 +10,7 @@ var CharacterPicker;
     const characterKey = "chosenCharacter";
     let chosenCharacter;
     let madePicker;
-    CharacterPicker.highGuessCountThreshold = 3;
+    CharacterPicker.highGuessCountThreshold = 4;
     function SetThemeCharacter(characterId) {
         const character = characters[characterId - 1];
         chosenCharacter = character;

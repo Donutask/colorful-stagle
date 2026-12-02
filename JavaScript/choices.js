@@ -6,13 +6,9 @@ var ChoicesManager;
     function MakeChoices() {
         choiceList = [];
         songs.forEach(song => {
-            let japanese = "";
-            if (song.japaneseName != "" && song.japaneseName != song.displayName) {
-                japanese = " <i class=japaneseTitle>「" + song.japaneseName + "」</i>";
-            }
             choiceList.push({
                 value: song.id,
-                label: song.GetUnitIconHTML() + song.displayName + japanese,
+                label: song.GetSongLabelHTML(),
                 customProperties: {
                     title: song.displayName,
                     unit: song.GetUnitDisplayName(),

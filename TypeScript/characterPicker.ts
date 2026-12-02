@@ -12,7 +12,7 @@ namespace CharacterPicker {
     //Character that themes the site
     let chosenCharacter: Character;
     let madePicker: boolean;
-    export const highGuessCountThreshold = 3;
+    export const highGuessCountThreshold = 4;
 
     export function SetThemeCharacter(characterId: number) {
         // Array indexed at 0, characterId indexed at 1

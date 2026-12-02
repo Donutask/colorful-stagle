@@ -74,6 +74,17 @@ class Song {
     public GetUnitIconHTML() {
         return `<img class='unitIcon' src='Images/unit_icons/${this.unit}.svg'>`;
     }
+
+    public GetSongLabelHTML() {
+        let japanese = "";
+        // Show japanese title, if it exists (some songs exclusive to en) and it is distinct.
+        // Hiding the title is done through css
+        if (this.japaneseName != "" && this.japaneseName != this.displayName) {
+            japanese = " <i class=japaneseTitle>「" + this.japaneseName + "」</i>"
+        }
+
+        return this.GetUnitIconHTML() + this.displayName + japanese;
+    }
 }
 
 // Band/group
