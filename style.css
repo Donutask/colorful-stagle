@@ -198,10 +198,18 @@ header {
     margin-right: 5px;
 }
 
-.japaneseTitle {
+.englishText {
+    display: var(--englishInterfaceDisplay, inline);
+}
+
+.japaneseText {
+    display: var(--japaneseInterfaceDisplay, none);
+}
+
+.japaneseSongName {
     font-style: normal;
     font-size: smaller;
-    display: var(--japaneseTitleDisplay, none);
+    display: var(--japaneseSongNameDisplay, none);
 }
 
 rt {

@@ -98,6 +98,7 @@ namespace AudioPlayer {
 
     let pendingPlaybackSetSeconds: number | null = null;
     export function SetAllowedPlayback(seconds: number) {
+        console.log(seconds);
         // When audio finishes loading, it will recall this function
         if (isNaN(audioMedia.duration)) {
             pendingPlaybackSetSeconds = seconds;
@@ -127,14 +128,14 @@ namespace AudioPlayer {
 
         playerSeek.max = max.toString();
 
-        if (Prefs.showRuby) {
-            playerLength.innerText = new Intl.NumberFormat("ja", {
-                //@ts-expect-error
-                numberingSystem: "hanidec",
-            }).format(Math.round(currentAllowedPlaybackSeconds)) + "秒";
-        } else {
-            playerLength.innerText = Math.round(currentAllowedPlaybackSeconds) + "s";
-        }
+        let jaText = new Intl.NumberFormat("ja", {
+            //@ts-expect-error
+            numberingSystem: "hanidec",
+        }).format(Math.round(currentAllowedPlaybackSeconds)) + "秒";
+
+        let enText = Math.round(currentAllowedPlaybackSeconds) + "s";
+
+        playerLength.innerHTML = AboutMenu.MakeMultilingualText(enText, jaText);
     }
 
     export function IncreaseAllowedPlayback(addSeconds: number) {

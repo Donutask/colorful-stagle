@@ -73,7 +73,7 @@ class Song {
             else {
                 markupName = this.japaneseName;
             }
-            japanese = " <i class=japaneseTitle>「" + markupName + "」</i>";
+            japanese = " <i class=japaneseSongName>「" + markupName + "」</i>";
         }
         return japanese;
     }

@@ -1,5 +1,5 @@
 "use strict";
-const testingMode = false;
+let testingMode = false;
 var Game;
 (function (Game) {
     const guessList = document.getElementById("guesses");
@@ -52,7 +52,7 @@ var Game;
     }
     function MakeGuessList() {
         guessList.innerHTML = "";
-        const hints = [
+        const enHints = [
             "+2s",
             "+4s",
             "+8s",
@@ -60,10 +60,18 @@ var Game;
             "Artwork",
             "Last Guess"
         ];
+        const jpHints = [
+            "＋二秒",
+            "＋四秒",
+            "＋八秒",
+            "ユニット",
+            "ジャケット",
+            "",
+        ];
         guessElements = [];
         for (let i = 0; i < Game.maxGuesses; i++) {
             let clone = guessTemplate.content.cloneNode(true);
-            clone.querySelector(".guessHint").innerText = hints[i];
+            clone.querySelector(".guessHint").innerHTML = AboutMenu.MakeMultilingualText(enHints[i], jpHints[i]);
             guessElements.push(clone.querySelector("li"));
             guessList.appendChild(clone);
         }
@@ -87,7 +95,7 @@ var Game;
             guessElement.classList.add("guessMade");
             let guessText;
             if (songId == 0) {
-                guessText = "Skipped";
+                guessText = AboutMenu.MakeMultilingualText("Skipped", "スキップ");
             }
             else {
                 guessText = ChoicesManager.GetSongLabelFromId(songId);
@@ -108,7 +116,6 @@ var Game;
         }
         guesses.push(songId);
         UpdateGuessList();
-        SaveLoad.SaveCurrentRound(new RoundData(guesses, chosenSong.id, Game.hasFailed, Game.unlimitedMode));
         DeselectSong();
         if (songId == chosenSong.id) {
             Game.hasFailed = false;
@@ -117,6 +124,7 @@ var Game;
         else {
             GrantHints();
         }
+        SaveLoad.SaveCurrentRound(new RoundData(guesses, chosenSong.id, Game.hasFailed, Game.unlimitedMode));
     }
     Game.Guess = Guess;
     function DeselectSong() {
@@ -124,7 +132,7 @@ var Game;
             ChoicesManager.songChoicesElement.value = "";
             ChoicesManager.choices.removeActiveItems();
         }
-        Game.guessButton.innerText = "Skip";
+        Game.guessButton.innerHTML = AboutMenu.MakeMultilingualText("Skip", "スキップ");
     }
     function GrantHints() {
         Game.hintRow.classList.remove("hidden");
@@ -258,6 +266,13 @@ var Game;
         }
     }
     window.addEventListener("DOMContentLoaded", () => {
+        let params = new URLSearchParams(document.location.search);
+        if (params.has("test")) {
+            testingMode = true;
+        }
+        else {
+            testingMode = false;
+        }
         ApplyRoundData(SaveLoad.LoadSavedRound());
         UpdateState();
     });

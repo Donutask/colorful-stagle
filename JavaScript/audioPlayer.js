@@ -78,6 +78,7 @@ var AudioPlayer;
     AudioPlayer.SetAudioURL = SetAudioURL;
     let pendingPlaybackSetSeconds = null;
     function SetAllowedPlayback(seconds) {
+        console.log(seconds);
         if (isNaN(AudioPlayer.audioMedia.duration)) {
             pendingPlaybackSetSeconds = seconds;
             return;
@@ -100,14 +101,11 @@ var AudioPlayer;
             document.documentElement.style.setProperty("--audioMarkersVisibility", "visible");
         }
         playerSeek.max = max.toString();
-        if (Prefs.showRuby) {
-            playerLength.innerText = new Intl.NumberFormat("ja", {
-                numberingSystem: "hanidec",
-            }).format(Math.round(AudioPlayer.currentAllowedPlaybackSeconds)) + "秒";
-        }
-        else {
-            playerLength.innerText = Math.round(AudioPlayer.currentAllowedPlaybackSeconds) + "s";
-        }
+        let jaText = new Intl.NumberFormat("ja", {
+            numberingSystem: "hanidec",
+        }).format(Math.round(AudioPlayer.currentAllowedPlaybackSeconds)) + "秒";
+        let enText = Math.round(AudioPlayer.currentAllowedPlaybackSeconds) + "s";
+        playerLength.innerHTML = AboutMenu.MakeMultilingualText(enText, jaText);
     }
     AudioPlayer.SetAllowedPlayback = SetAllowedPlayback;
     function IncreaseAllowedPlayback(addSeconds) {

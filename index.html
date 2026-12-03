@@ -23,12 +23,8 @@
     <div id="content">
         <header class="layoutFlexItem">
             <h1 id="title">
-                <ruby>
-                    Colorful Stagle!
-                    <rp>(</rp>
-                    <rt>カラフルステージル</rt>
-                    <rp>)</rp>
-                </ruby>
+                <span lang="en" class="englishText">Colorful Stagle!</span>
+                <span lang="ja" class="japaneseText">カラフルステージル</span>
             </h1>
 
             <button class="headerButton" id="unitFilterButton" onclick="SongFilter.OpenSongFilter()">
@@ -60,16 +56,31 @@
 
             <div id="hintRow">
                 <span class="hint">
-                    <p>Unit:</p>
-                    <p id="unitHintLocked" class="hintLocked">🔒 Guess 4</p>
+                    <p>
+                        <span lang="en" class="englishText">Unit:</span>
+                        <span lang="ja" class="japaneseText">ユニット：</span>
+                    </p>
+                    <p id="unitHintLocked" class="hintLocked">🔒
+                        <span lang="en" class="englishText">Guess 4</span>
+                        <span lang="ja" class="japaneseText">4回の推測</span>
+                    </p>
                     <p id="unitHint"></p>
                 </span>
                 <span class="hint">
-                    <p>Artwork:</p>
-                    <p id="artworkHintLocked" class="hintLocked">🔒 Guess 5</p>
+                    <p>
+                        <span lang="en" class="englishText">Artwork:</span>
+                        <span lang="ja" class="japaneseText">ジャケット：</span>
+                    </p>
+                    <p id="artworkHintLocked" class="hintLocked">🔒
+                        <span lang="en" class="englishText">Guess 5</span>
+                        <span lang="ja" class="japaneseText">5回の推測</span>
+                    </p>
                     <button id="viewArtworkButton" class="hidden" onclick="Game.ViewArtwork()">
                         <img src="Images/ui_icons/image.svg" alt="">
-                        <p>View</p>
+                        <p>
+                            <span lang="en" class="englishText">Show</span>
+                            <span lang="ja" class="japaneseText">見る</span>
+                        </p>
                     </button>
                 </span>
             </div>
@@ -121,7 +132,10 @@
     <dialog id="jacketViewer">
         <div id="jacketViewerLayout">
             <img id="jacketViewerImg" width="500" height="500">
-            <button class="blueButton" onclick="Game.HideArtwork()">Hide</button>
+            <button class="blueButton" onclick="Game.HideArtwork()">
+                <span lang="en" class="englishText">Hide</span>
+                <span lang="ja" class="japaneseText">隠す</span>
+            </button>
         </div>
     </dialog>
 
@@ -171,7 +185,10 @@
                 Other
             </label>
         </form>
-        <button class="blueButton" onclick="SongFilter.CloseSongFilter()">Confirm</button>
+        <button class="blueButton" onclick="SongFilter.CloseSongFilter()">
+            <span lang="en" class="englishText">Confirm</span>
+            <span lang="ja" class="japaneseText">OK</span>
+        </button>
     </dialog>
 
     <dialog id="characterPicker">
@@ -211,11 +228,15 @@
                 <h3>Options</h3>
                 <label>
                     <input type="checkbox" id="showJapaneseTitles">
-                    Show Japanese song names
+                    Japanese song names
                 </label>
                 <label>
                     <input type="checkbox" id="showRubyText">
                     Show ruby text
+                </label>
+                <label>
+                    <input type="checkbox" id="japaneseInterface">
+                    Japanese interface text
                 </label>
 
                 <h3>Credits</h3>
@@ -231,7 +252,10 @@
                 <p>English stickers downloaded from <a href="https://pjsk.moe/en-us/sticker/">MoeSekai</a></p>
                 <p>Song search uses <a href="https://github.com/Choices-js/Choices">Choices.js</a></p>
             </div>
-            <button class="blueButton" onclick="AboutMenu.Close();">Close</button>
+            <button class="blueButton" onclick="AboutMenu.Close();">
+                <span lang="en" class="englishText">Hide</span>
+                <span lang="ja" class="japaneseText">隠す</span>
+            </button>
         </div>
     </dialog>
 
@@ -250,6 +274,7 @@
     <script src="JavaScript/audioPlayer.js"></script>
     <script src="JavaScript/script.js"></script>
 
+    <!-- Not critical for loading page, defer -->
     <script defer src="JavaScript/aboutMenu.js"></script>
     <script defer src="JavaScript/choices.js"></script>
 </body>

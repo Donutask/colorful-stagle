@@ -4,7 +4,8 @@ type Replacer = (replacerKey: string, replacerValue: any) => any
 class Preferences {
     constructor(
         public unitFilter: Unit[],
-        public showJapanese: boolean,
+        public japaneseSongNames: boolean,
+        public japaneseInterface: boolean,
         public showRuby: boolean,
         // Character ID for theming
         public chosenCharacter: Character,
@@ -47,9 +48,9 @@ namespace SaveLoad {
         let stored = localStorage.getItem(key);
         if (stored) {
             try {
-                console.log(stored);
+                // console.log(stored);
                 let parsed = JSON.parse(stored, reviver)
-                console.log(parsed);
+                // console.log(parsed);
 
                 return parsed as Type;
             } catch {
@@ -62,7 +63,6 @@ namespace SaveLoad {
 
     function Save(saveKey: string, saveValue: any, replacer: Replacer) {
         let json = JSON.stringify(saveValue, replacer);
-        console.log(json);
         localStorage.setItem(saveKey, json);
     }
     function noReplace(key: string, value: any) {
@@ -70,7 +70,7 @@ namespace SaveLoad {
     }
 
     const keyPreferences = "colorful_stagle_prefs";
-    export let Prefs: Preferences = LoadGeneric<Preferences>(keyPreferences, Preferences.reviver) ?? new Preferences([], false, false, characters[20]);
+    export let Prefs: Preferences = LoadGeneric<Preferences>(keyPreferences, Preferences.reviver) ?? new Preferences([], false, false, false, characters[20]);
     export function SavePrefs() { Save(keyPreferences, Prefs, Preferences.replacer); }
 
     const keyCurrentRound = "colorful_stagle_round";

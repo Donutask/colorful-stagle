@@ -31,7 +31,7 @@ var ChoicesManager;
             position: "top"
         });
         ChoicesManager.songChoicesElement.addEventListener("change", () => {
-            Game.guessButton.innerText = "Guess";
+            Game.guessButton.innerHTML = AboutMenu.MakeMultilingualText("Guess", "推測");
         });
         ChoicesManager.songChoicesElement.value = "";
     }
@@ -59,9 +59,7 @@ var ChoicesManager;
     }
     ChoicesManager.ResetChoices = ResetChoices;
     function GetSongLabelFromId(songId) {
-        console.log(songId);
         let choice = choiceList.find(({ value }) => value == songId);
-        console.log(choice);
         return choice.label;
     }
     ChoicesManager.GetSongLabelFromId = GetSongLabelFromId;

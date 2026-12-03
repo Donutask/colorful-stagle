@@ -41,7 +41,7 @@ namespace ChoicesManager {
         });
 
         songChoicesElement.addEventListener("change", () => {
-            Game.guessButton.innerText = "Guess";
+            Game.guessButton.innerHTML = AboutMenu.MakeMultilingualText("Guess", "推測");
         })
 
         songChoicesElement.value = "";
@@ -72,10 +72,8 @@ namespace ChoicesManager {
     }
 
     export function GetSongLabelFromId(songId: number) {
-        console.log(songId);
         //@ts-expect-error
         let choice = choiceList.find(({ value }) => value == songId);
-        console.log(choice);
 
         //@ts-expect-error
         return choice.label;

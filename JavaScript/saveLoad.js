@@ -1,8 +1,9 @@
 "use strict";
 class Preferences {
-    constructor(unitFilter, showJapanese, showRuby, chosenCharacter) {
+    constructor(unitFilter, japaneseSongNames, japaneseInterface, showRuby, chosenCharacter) {
         this.unitFilter = unitFilter;
-        this.showJapanese = showJapanese;
+        this.japaneseSongNames = japaneseSongNames;
+        this.japaneseInterface = japaneseInterface;
         this.showRuby = showRuby;
         this.chosenCharacter = chosenCharacter;
     }
@@ -36,9 +37,7 @@ var SaveLoad;
         let stored = localStorage.getItem(key);
         if (stored) {
             try {
-                console.log(stored);
                 let parsed = JSON.parse(stored, reviver);
-                console.log(parsed);
                 return parsed;
             }
             catch (_a) {
@@ -51,14 +50,13 @@ var SaveLoad;
     }
     function Save(saveKey, saveValue, replacer) {
         let json = JSON.stringify(saveValue, replacer);
-        console.log(json);
         localStorage.setItem(saveKey, json);
     }
     function noReplace(key, value) {
         return value;
     }
     const keyPreferences = "colorful_stagle_prefs";
-    SaveLoad.Prefs = (_a = LoadGeneric(keyPreferences, Preferences.reviver)) !== null && _a !== void 0 ? _a : new Preferences([], false, false, characters[20]);
+    SaveLoad.Prefs = (_a = LoadGeneric(keyPreferences, Preferences.reviver)) !== null && _a !== void 0 ? _a : new Preferences([], false, false, false, characters[20]);
     function SavePrefs() { Save(keyPreferences, SaveLoad.Prefs, Preferences.replacer); }
     SaveLoad.SavePrefs = SavePrefs;
     const keyCurrentRound = "colorful_stagle_round";
