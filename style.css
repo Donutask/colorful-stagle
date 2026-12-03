@@ -502,6 +502,10 @@ small {
     .guess {
         padding: 5px;
     }
+
+    header {
+        gap: 0px;
+    }
 }
 
 @media (max-width: 400px) {
@@ -526,6 +530,11 @@ small {
         height: 65px;
         gap: 5px;
     }
+
+    .headerButtonImg {
+        width: 25px;
+    }
+
 }
 
 @media (max-width: 300px) {

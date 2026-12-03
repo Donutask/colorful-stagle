@@ -12,9 +12,6 @@ var Game;
     const artworkViewerButton = document.getElementById("viewArtworkButton");
     const artworkDialogue = document.getElementById("jacketViewer");
     const artworkDialogueImg = document.getElementById("jacketViewerImg");
-    Game.aboutDialogue = document.getElementById("aboutDialogue");
-    const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles");
-    const showRubyCheckbox = document.getElementById("showRubyText");
     Game.musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
     Game.jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/";
     const startPlaybackSeconds = 1;
@@ -229,20 +226,6 @@ var Game;
             }
         }
     }
-    showRubyCheckbox.addEventListener("change", () => {
-        Prefs.showRuby = showRubyCheckbox.checked;
-        UpdateJapaneseTitlesVisibility();
-        SaveLoad.SavePrefs();
-    });
-    japaneseTitlesCheckbox.addEventListener("change", () => {
-        Prefs.showJapanese = japaneseTitlesCheckbox.checked;
-        UpdateJapaneseTitlesVisibility();
-        SaveLoad.SavePrefs();
-    });
-    function UpdateJapaneseTitlesVisibility() {
-        document.documentElement.style.setProperty("--japaneseTitleDisplay", Prefs.showJapanese ? "inline" : "none");
-        document.documentElement.style.setProperty("--rubyDisplay", Prefs.showRuby ? "ruby-text" : "none");
-    }
     function ApplyRoundData(savedRound) {
         const dailySong = GetDailySong(GetDay());
         let reset;
@@ -277,9 +260,5 @@ var Game;
     window.addEventListener("DOMContentLoaded", () => {
         ApplyRoundData(SaveLoad.LoadSavedRound());
         UpdateState();
-        japaneseTitlesCheckbox.checked = Prefs.showJapanese;
-        showRubyCheckbox.checked = Prefs.showRuby;
-        UpdateJapaneseTitlesVisibility();
     });
-    document.getElementById("lastUpdated").innerText = "Song List Last Updated: " + SONGS_LAST_UPDATED;
 })(Game || (Game = {}));

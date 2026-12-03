@@ -37,9 +37,7 @@
             <button class="headerButton" id="characterPickerButton" onclick="CharacterPicker.ShowPicker()">
                 <img class="headerButtonImg" src="Images/ui_icons/user-switch.svg" alt="Character">
             </button>
-            <!-- You need to scroll the title, otherwise it will try to focus on the links in the credits. -->
-            <button class="headerButton" id="aboutButton"
-                onclick="new function (){Game.aboutDialogue.showModal(); document.getElementById('howToPlayTitle').scrollIntoView();}">
+            <button class="headerButton" id="aboutButton" onclick="AboutMenu.Open()">
                 <img class="headerButtonImg" src="Images/ui_icons/info.svg" alt="About">
             </button>
         </header>
@@ -233,7 +231,7 @@
                 <p>English stickers downloaded from <a href="https://pjsk.moe/en-us/sticker/">MoeSekai</a></p>
                 <p>Song search uses <a href="https://github.com/Choices-js/Choices">Choices.js</a></p>
             </div>
-            <button class="blueButton" onclick="Game.aboutDialogue.close();">Close</button>
+            <button class="blueButton" onclick="AboutMenu.Close();">Close</button>
         </div>
     </dialog>
 
@@ -252,6 +250,7 @@
     <script src="JavaScript/audioPlayer.js"></script>
     <script src="JavaScript/script.js"></script>
 
+    <script defer src="JavaScript/aboutMenu.js"></script>
     <script defer src="JavaScript/choices.js"></script>
 </body>
 

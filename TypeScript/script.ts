@@ -15,10 +15,6 @@ namespace Game {
     const artworkDialogue = document.getElementById("jacketViewer") as HTMLDialogElement;
     const artworkDialogueImg = document.getElementById("jacketViewerImg") as HTMLImageElement;
 
-    export const aboutDialogue = document.getElementById("aboutDialogue") as HTMLDialogElement;
-    const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles") as HTMLInputElement;
-    const showRubyCheckbox = document.getElementById("showRubyText") as HTMLInputElement;
-
     // CONSTANTS
     export const musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
     export const jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/"
@@ -257,21 +253,6 @@ namespace Game {
         }
     }
 
-    showRubyCheckbox.addEventListener("change", () => {
-        Prefs.showRuby = showRubyCheckbox.checked;
-        UpdateJapaneseTitlesVisibility();
-        SaveLoad.SavePrefs();
-    });
-    japaneseTitlesCheckbox.addEventListener("change", () => {
-        Prefs.showJapanese = japaneseTitlesCheckbox.checked;
-        UpdateJapaneseTitlesVisibility();
-        SaveLoad.SavePrefs();
-    });
-
-    function UpdateJapaneseTitlesVisibility() {
-        document.documentElement.style.setProperty("--japaneseTitleDisplay", Prefs.showJapanese ? "inline" : "none");
-        document.documentElement.style.setProperty("--rubyDisplay", Prefs.showRuby ? "ruby-text" : "none");
-    }
 
     function ApplyRoundData(savedRound: RoundData | null) {
         const dailySong = GetDailySong(GetDay());
@@ -310,12 +291,5 @@ namespace Game {
     window.addEventListener("DOMContentLoaded", () => {
         ApplyRoundData(SaveLoad.LoadSavedRound());
         UpdateState();
-
-        japaneseTitlesCheckbox.checked = Prefs.showJapanese;
-        showRubyCheckbox.checked = Prefs.showRuby;
-        UpdateJapaneseTitlesVisibility();
     });
-
-    //About screen text
-    (document.getElementById("lastUpdated") as HTMLElement).innerText = "Song List Last Updated: " + SONGS_LAST_UPDATED;
 }
