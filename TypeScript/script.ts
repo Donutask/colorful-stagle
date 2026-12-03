@@ -1,14 +1,13 @@
+// DEBUGGING
+const testingMode = true;
+
 namespace Game {
     // HTML ELEMENTS
-    const contentContainer = document.getElementById("content") as HTMLElement;
-    const gameScreen = document.getElementById("gameContainer") as HTMLElement;
-    const gameTitle = document.getElementById("title") as HTMLElement;
-    const guessInterface = document.getElementById("guessingInterface") as HTMLElement;
     const guessList = document.getElementById("guesses") as HTMLElement;
     const guessTemplate = document.getElementById("guessTemplate") as HTMLTemplateElement;
     export const guessButton = document.getElementById("guessButton") as HTMLButtonElement;
 
-    const hintRow = document.getElementById("hintRow") as HTMLElement;
+    export const hintRow = document.getElementById("hintRow") as HTMLElement;
     const unitHint = document.getElementById("unitHint") as HTMLElement;
     const unitHintLocked = document.getElementById("unitHintLocked") as HTMLElement;
     const artworkViewerLocked = document.getElementById("artworkHintLocked") as HTMLElement;
@@ -16,19 +15,9 @@ namespace Game {
     const artworkDialogue = document.getElementById("jacketViewer") as HTMLDialogElement;
     const artworkDialogueImg = document.getElementById("jacketViewerImg") as HTMLImageElement;
 
-    const winScreen = document.getElementById("winContainer") as HTMLElement;
-    const winHeading = document.getElementById("winText") as HTMLElement;
-    const winImage = document.getElementById("winSongImg") as HTMLImageElement;
-    const winTitle = document.getElementById("winSongTitle") as HTMLElement;
-
-    const dailyContainer = document.getElementById("dailyContainer") as HTMLElement;
-    const playAgainButton = document.getElementById("newGame") as HTMLButtonElement;
-    const dailyDayLabel = document.getElementById("dayLabel") as HTMLElement;
-
     export const aboutDialogue = document.getElementById("aboutDialogue") as HTMLDialogElement;
     const japaneseTitlesCheckbox = document.getElementById("showJapaneseTitles") as HTMLInputElement;
     const showRubyCheckbox = document.getElementById("showRubyText") as HTMLInputElement;
-    const unitFilterButton = document.getElementById("unitFilterButton") as HTMLButtonElement;
 
     // CONSTANTS
     export const musicBaseURL = "https://pjsk.cleista.cc/api/asset/en/music/short/";
@@ -41,18 +30,14 @@ namespace Game {
     export const unitFilterKey = "unitFilters";
     const showJapaneseKey = "japaneseTitles";
 
-    // DEBUGGING
-    const testingMode = false;
-
     // GAME PARAMETERS
     let chosenSong: Song;
     export let guessCount: number = 0;
-    let unlimitedMode = false;
+    export let unlimitedMode = false;
     let hasDoneDaily = false;
     export let showJapaneseTitles: boolean = false;
     export let showRubyText: boolean = false;
     let guessElements: HTMLElement[];
-    let failed: boolean = false;
 
 
     function UtcDate(): Date {
@@ -63,7 +48,7 @@ namespace Game {
     }
 
     // Day since release of game
-    function GetDay() {
+    export function GetDay() {
         const epochOffset = 20772;
         let daysSinceEpoch = Math.floor(Date.now() / 8.64e7);
         return daysSinceEpoch - epochOffset;
@@ -97,7 +82,7 @@ namespace Game {
             let songId = parseInt(ChoicesManager.songChoicesElement.value);
 
             if (songId == chosenSong.id) {
-                MakeResultsScreen();
+                ResultsScreen.MakeResultsScreen(false, chosenSong);
                 return;
             } else {
                 guessText = ChoicesManager.songChoicesElement.options[ChoicesManager.songChoicesElement.selectedIndex].innerText;
@@ -144,8 +129,16 @@ namespace Game {
     }
 
     function Fail() {
-        failed = true;
-        MakeResultsScreen();
+        ResultsScreen.MakeResultsScreen(true, chosenSong);
+    }
+
+    export function SaveDailyResult() {
+        if (!hasDoneDaily) {
+            localStorage.setItem(dailyCompletionKey, UtcDate().toISOString())
+            localStorage.setItem(dailyGuessesKey, guessCount.toString())
+
+            hasDoneDaily = true;
+        }
     }
 
     function MakeGuessList() {
@@ -190,63 +183,6 @@ namespace Game {
         artworkDialogue.close();
     }
 
-
-    function MakeResultsScreen() {
-        gameScreen.classList.add("hidden");
-        guessInterface.classList.add("hidden");
-        winScreen.classList.remove("hidden");
-        artworkViewerButton.classList.add("hidden");
-        contentContainer.style.setProperty("height", "100%");
-        hintRow.classList.add("hidden");
-
-        AudioPlayer.SetAllowedPlayback(Infinity);
-
-        if (failed) {
-            guessCount = Infinity;
-            winHeading.innerHTML = `The song was...`;
-        } else {
-            if (guessCount == 1) {
-                winHeading.innerHTML = 'You got the song in just one guess!';
-            } else if (guessCount <= 0) {
-                winHeading.innerHTML = `You somehow got the song in <b>${guessCount}</b> guesses.`;
-            } else {
-                winHeading.innerHTML = `You got the song in <b>${guessCount}</b> guesses` + (guessCount >= CharacterPicker.highGuessCountThreshold ? "." : "!");
-            }
-        }
-
-        winTitle.innerHTML = chosenSong.GetSongLabelHTML();
-
-        if (testingMode) {
-            winImage.src = "Images/loading_jacket.svg";
-        } else {
-            winImage.src = chosenSong.GetJacketURL();
-        }
-
-        CharacterPicker.SetStickers();
-
-        unitFilterButton.classList.remove("hidden");
-
-        if (unlimitedMode || testingMode) {
-            dailyContainer.classList.add("hidden");
-            if (testingMode) {
-                playAgainButton.textContent = "Keep Testing";
-            } else {
-                playAgainButton.textContent = "New Song";
-            }
-        } else {
-            dailyContainer.classList.remove("hidden");
-            dailyDayLabel.textContent = GetDay().toString();
-            playAgainButton.textContent = "Play Unlimited";
-
-            if (!hasDoneDaily) {
-                localStorage.setItem(dailyCompletionKey, UtcDate().toISOString())
-                localStorage.setItem(dailyGuessesKey, guessCount.toString())
-
-                hasDoneDaily = true;
-            }
-        }
-    }
-
     // Artwork image for current song
     export function NewGame() {
         if (testingMode || (hasDoneDaily && !unlimitedMode)) {
@@ -254,10 +190,10 @@ namespace Game {
         }
 
         AudioPlayer.ShowLoading();
+        ResultsScreen.HideResultsScreen();
 
         guessButton.disabled = true;
         artworkDialogueImg.src = "";
-        contentContainer.style.setProperty("height", "100dvh");
 
         hintRow.classList.remove("hidden");
         unitHint.textContent = "";
@@ -268,7 +204,6 @@ namespace Game {
         AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
 
         guessCount = 0;
-        failed = false;
         ResetGuessList();
 
         DeselectSong();
@@ -290,22 +225,10 @@ namespace Game {
         }
 
         if (testingMode) {
-            gameTitle.textContent = "Test Mode";
             AudioPlayer.SetAudioURL("Audio/hello_world.mp3");
         } else {
             AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
         }
-
-        if (unlimitedMode) {
-            unitFilterButton.classList.remove("hidden");
-        } else {
-            unitFilterButton.classList.add("hidden");
-        }
-
-        gameScreen.classList.remove("hidden");
-        guessInterface.classList.remove("hidden");
-        winScreen.classList.add("hidden");
-        winImage.src = "Images/loading_jacket.svg"
     }
 
     function CheckLastDoneDate() {
@@ -348,7 +271,6 @@ namespace Game {
     // When page loads, get a song
     window.addEventListener("load", () => {
         // some elements hidden from DOM when page is loading
-        winScreen.hidden = false;
         artworkViewerButton.hidden = false;
 
         // load unit filters
@@ -360,7 +282,7 @@ namespace Game {
         CheckLastDoneDate();
         if (hasDoneDaily && !testingMode) {
             guessCount = parseInt(localStorage.getItem(dailyGuessesKey) ?? "0");
-            MakeResultsScreen();
+            ResultsScreen.MakeResultsScreen(false, chosenSong);
         }
 
         const japaneseSettingValue = localStorage.getItem(showJapaneseKey) ?? "false";

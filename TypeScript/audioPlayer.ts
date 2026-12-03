@@ -11,6 +11,7 @@ namespace AudioPlayer {
     const loadingText = document.getElementById("loadingMusic") as HTMLElement;
 
     export let currentAllowedPlaybackSeconds: number;
+    const gameGuessingSeconds = 15;
 
     playerButton.addEventListener("click", () => {
         SetPauseState(audioMedia.paused);
@@ -45,7 +46,11 @@ namespace AudioPlayer {
         Game.guessButton.disabled = false;
 
         SetPauseState(false);
-        SetAllowedPlayback(currentAllowedPlaybackSeconds);
+
+        if (pendingPlaybackSetSeconds != null) {
+            SetAllowedPlayback(pendingPlaybackSetSeconds);
+            pendingPlaybackSetSeconds = null;
+        }
     });
 
 
@@ -77,6 +82,13 @@ namespace AudioPlayer {
         }
     }
 
+    export function Results() {
+        SetPauseState(false);
+        SetAllowedPlayback(Infinity);
+        audioMedia.currentTime = 0;
+        playerSeek.value = "0";
+    }
+
 
     export function SetAudioURL(url: string) {
         audioMedia.src = url;
@@ -84,22 +96,44 @@ namespace AudioPlayer {
         playerSeek.value = "0";
     }
 
+    let pendingPlaybackSetSeconds: number | null = null;
     export function SetAllowedPlayback(seconds: number) {
-        currentAllowedPlaybackSeconds = seconds;
+        // When audio finishes loading, it will recall this function
+        if (isNaN(audioMedia.duration)) {
+            pendingPlaybackSetSeconds = seconds;
+            return;
+        }
 
-        if (seconds == Infinity) {
-            // When audio finishes loading, it will recall this function
-            if (isNaN(audioMedia.duration)) { return; }
-
-            playerSeek.max = audioMedia.duration.toString();
-            playerLength.innerText = Math.round(audioMedia.duration) + "s";
+        let max: number;
+        // Infinite: full song
+        if (!isFinite(seconds)) {
+            currentAllowedPlaybackSeconds = audioMedia.duration;
+            max = currentAllowedPlaybackSeconds;
             document.documentElement.style.setProperty("--audioMarkersVisibility", "hidden");
         } else {
+            // Finite: allow play to seconds, and max value is 15
             // some are shorter than 15s :(
             //eg Butterfly on Your Right Shoulder
-            playerSeek.max = (!isNaN(audioMedia.duration) && audioMedia.duration >= 15) ? "15" : audioMedia.duration.toString();
-            playerLength.innerText = seconds + "s";
+            if (seconds > audioMedia.duration) {
+                currentAllowedPlaybackSeconds = audioMedia.duration;
+                max = currentAllowedPlaybackSeconds
+            } else {
+                currentAllowedPlaybackSeconds = seconds;
+                max = gameGuessingSeconds;
+            }
+
             document.documentElement.style.setProperty("--audioMarkersVisibility", "visible");
+        }
+
+        playerSeek.max = max.toString();
+
+        if (Game.showRubyText) {
+            playerLength.innerText = new Intl.NumberFormat("ja", {
+                //@ts-expect-error
+                numberingSystem: "hanidec",
+            }).format(Math.round(currentAllowedPlaybackSeconds)) + "秒";
+        } else {
+            playerLength.innerText = Math.round(currentAllowedPlaybackSeconds) + "s";
         }
     }
 
