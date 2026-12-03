@@ -22,7 +22,7 @@ var CharacterPicker;
     }
     function SetStickers() {
         try {
-            let stickerURL = ChooseSticker(Game.guessCount);
+            let stickerURL = ChooseSticker(Game.guessCount());
             stickerImageL.src = stickerURL;
             stickerImageR.src = stickerURL;
         }
@@ -40,7 +40,7 @@ var CharacterPicker;
         }
         const base = stickerCharacter.GetCharacterStickerBaseURL();
         let additional = "";
-        if (guessCount > Game.maxGuesses) {
+        if (Game.hasFailed) {
             additional = "fail";
         }
         else if (guessCount >= CharacterPicker.highGuessCountThreshold) {

@@ -33,7 +33,7 @@ namespace ResultsScreen {
         winImage.src = "Images/loading_jacket.svg"
     }
 
-    export function MakeResultsScreen(failed: boolean, chosenSong: Song) {
+    export function MakeResultsScreen(chosenSong: Song) {
         gameScreen.classList.add("hidden");
         guessInterface.classList.add("hidden");
         winScreen.classList.remove("hidden");
@@ -43,8 +43,7 @@ namespace ResultsScreen {
         AudioPlayer.Results();
 
         // Silently fail audio playing because browser is likely to reject it for autoplay
-        if (failed || !isFinite(Game.guessCount)) {
-            Game.guessCount = Infinity;
+        if (Game.hasFailed) {
             winHeading.innerHTML = `The song was...`;
 
             failAudio.play().catch((_: DOMException) => { });
@@ -52,7 +51,7 @@ namespace ResultsScreen {
             try {
             } catch { }
         } else {
-            const guessCount = Game.guessCount;
+            const guessCount = Game.guessCount();
 
             if (guessCount == 1) {
                 winHeading.innerHTML = 'You got the song in just one guess!';
@@ -89,8 +88,8 @@ namespace ResultsScreen {
             dailyContainer.classList.remove("hidden");
             dailyDayLabel.textContent = Game.GetDay().toString();
             playAgainButton.textContent = "Play Unlimited";
-
-            Game.SaveDailyResult();
         }
+
+        Game.OnGameOver();
     }
 }

@@ -35,7 +35,7 @@ var ChoicesManager;
         });
         ChoicesManager.songChoicesElement.value = "";
     }
-    ChoicesManager.MakeChoices = MakeChoices;
+    document.addEventListener("DOMContentLoaded", MakeChoices);
     function FilterChoicesToUnits(units) {
         if (ChoicesManager.choices == null) {
             return;
@@ -58,6 +58,13 @@ var ChoicesManager;
         ChoicesManager.songChoicesElement.value = "";
     }
     ChoicesManager.ResetChoices = ResetChoices;
+    function GetSongLabelFromId(songId) {
+        console.log(songId);
+        let choice = choiceList.find(({ value }) => value == songId);
+        console.log(choice);
+        return choice.label;
+    }
+    ChoicesManager.GetSongLabelFromId = GetSongLabelFromId;
     const sortByLabel = (a, b) => {
         const labelA = a.label.split(">")[1];
         const labelB = b.label.split(">")[1];

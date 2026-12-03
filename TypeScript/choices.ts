@@ -6,11 +6,10 @@ namespace ChoicesManager {
     export let choices: Choices | undefined;
     let choiceList: object[];
 
-    export function MakeChoices() {
+
+    function MakeChoices() {
         choiceList = [];
         songs.forEach(song => {
-
-
             choiceList.push({
                 value: song.id,
                 label: song.GetSongLabelHTML(),
@@ -48,6 +47,8 @@ namespace ChoicesManager {
         songChoicesElement.value = "";
     }
 
+    document.addEventListener("DOMContentLoaded", MakeChoices);
+
     // Used for unit hint and the song filter
     export function FilterChoicesToUnits(units: Unit[]) {
         if (choices == null) { return; }
@@ -68,6 +69,16 @@ namespace ChoicesManager {
         choices.clearChoices(true, true)
         choices.setChoices(choiceList);
         songChoicesElement.value = "";
+    }
+
+    export function GetSongLabelFromId(songId: number) {
+        console.log(songId);
+        //@ts-expect-error
+        let choice = choiceList.find(({ value }) => value == songId);
+        console.log(choice);
+
+        //@ts-expect-error
+        return choice.label;
     }
 
     // The sorting was assisted by Ai. I would I have made a real inefficient sorting algorithm otherwise.

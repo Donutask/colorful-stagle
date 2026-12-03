@@ -31,15 +31,14 @@ var ResultsScreen;
         winImage.src = "Images/loading_jacket.svg";
     }
     ResultsScreen.HideResultsScreen = HideResultsScreen;
-    function MakeResultsScreen(failed, chosenSong) {
+    function MakeResultsScreen(chosenSong) {
         gameScreen.classList.add("hidden");
         guessInterface.classList.add("hidden");
         winScreen.classList.remove("hidden");
         contentContainer.style.setProperty("height", "100%");
         Game.hintRow.classList.add("hidden");
         AudioPlayer.Results();
-        if (failed || !isFinite(Game.guessCount)) {
-            Game.guessCount = Infinity;
+        if (Game.hasFailed) {
             winHeading.innerHTML = `The song was...`;
             failAudio.play().catch((_) => { });
             try {
@@ -47,7 +46,7 @@ var ResultsScreen;
             catch (_a) { }
         }
         else {
-            const guessCount = Game.guessCount;
+            const guessCount = Game.guessCount();
             if (guessCount == 1) {
                 winHeading.innerHTML = 'You got the song in just one guess!';
                 firstTryAudio.play().catch((_) => { });
@@ -82,8 +81,8 @@ var ResultsScreen;
             dailyContainer.classList.remove("hidden");
             dailyDayLabel.textContent = Game.GetDay().toString();
             playAgainButton.textContent = "Play Unlimited";
-            Game.SaveDailyResult();
         }
+        Game.OnGameOver();
     }
     ResultsScreen.MakeResultsScreen = MakeResultsScreen;
 })(ResultsScreen || (ResultsScreen = {}));

@@ -29,13 +29,14 @@ class Preferences {
 }
 
 
-// Not implemented
 class RoundData {
     constructor(
         // List of song ids guessed this round
         public guesses: number[],
         // Correct song id (no cheating!)
         public songID: number,
+        // True: success, or in progress. False: used all guesses and didn't get right
+        public failed: boolean,
         // False: daily mode
         public isUnlimited: boolean
     ) { };
@@ -64,10 +65,21 @@ namespace SaveLoad {
         console.log(json);
         localStorage.setItem(saveKey, json);
     }
+    function noReplace(key: string, value: any) {
+        return value;
+    }
 
     const keyPreferences = "colorful_stagle_prefs";
     export let Prefs: Preferences = LoadGeneric<Preferences>(keyPreferences, Preferences.reviver) ?? new Preferences([], false, false, characters[20]);
     export function SavePrefs() { Save(keyPreferences, Prefs, Preferences.replacer); }
+
+    const keyCurrentRound = "colorful_stagle_round";
+    export function SaveCurrentRound(data: RoundData) {
+        Save(keyCurrentRound, data, noReplace);
+    }
+    export function LoadSavedRound(): RoundData | null {
+        return LoadGeneric<RoundData>(keyCurrentRound, noReplace);
+    }
 }
 
 let Prefs = SaveLoad.Prefs;

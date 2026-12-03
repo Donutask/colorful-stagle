@@ -1,5 +1,5 @@
 "use strict";
-const testingMode = true;
+const testingMode = false;
 var Game;
 (function (Game) {
     const guessList = document.getElementById("guesses");
@@ -19,18 +19,20 @@ var Game;
     Game.jacketBaseURL = "https://assets.cleista.cc/en/music/jacket/";
     const startPlaybackSeconds = 1;
     Game.maxGuesses = 6;
-    const dailyCompletionKey = "dailyCompletionDate";
-    const dailyGuessesKey = "dailyGuessCount";
     let chosenSong;
-    Game.guessCount = 0;
     Game.unlimitedMode = false;
     let hasDoneDaily = false;
+    let guesses = [];
     let guessElements;
-    function UtcDate() {
-        const now = new Date();
-        const utc = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
-        return utc;
-    }
+    Game.guessCount = () => {
+        if (guesses == null) {
+            return 0;
+        }
+        else {
+            return guesses.length;
+        }
+    };
+    Game.hasFailed = false;
     function GetDay() {
         const epochOffset = 20772;
         let daysSinceEpoch = Math.floor(Date.now() / 8.64e7);
@@ -51,72 +53,6 @@ var Game;
         }
         return songsToSelectFrom[Math.floor(Math.random() * songsToSelectFrom.length)];
     }
-    function Guess() {
-        Game.guessCount++;
-        let guessElement = guessElements[Game.guessCount - 1];
-        guessElement.classList.add("guessMade");
-        let guessText;
-        if (ChoicesManager.songChoicesElement.value == "") {
-            guessText = "Skipped";
-        }
-        else {
-            let songId = parseInt(ChoicesManager.songChoicesElement.value);
-            if (songId == chosenSong.id) {
-                ResultsScreen.MakeResultsScreen(false, chosenSong);
-                return;
-            }
-            else {
-                guessText = ChoicesManager.songChoicesElement.options[ChoicesManager.songChoicesElement.selectedIndex].innerText;
-                ChoicesManager.choices.removeChoice(songId);
-            }
-        }
-        guessElement.querySelector(".guessSong").innerHTML = guessText;
-        GrantHints();
-        DeselectSong();
-    }
-    Game.Guess = Guess;
-    function DeselectSong() {
-        if (ChoicesManager.choices != null) {
-            ChoicesManager.songChoicesElement.value = "";
-            ChoicesManager.choices.removeActiveItems();
-        }
-        Game.guessButton.innerText = "Skip";
-    }
-    function GrantHints() {
-        if (Game.guessCount == 1) {
-            AudioPlayer.IncreaseAllowedPlayback(2);
-        }
-        else if (Game.guessCount == 2) {
-            AudioPlayer.IncreaseAllowedPlayback(4);
-        }
-        else if (Game.guessCount == 3) {
-            AudioPlayer.IncreaseAllowedPlayback(8);
-        }
-        else if (Game.guessCount == 4) {
-            ChoicesManager.FilterChoicesToUnits([chosenSong.unit]);
-            unitHint.innerHTML = chosenSong.GetUnitIconHTML() + chosenSong.GetUnitDisplayName();
-            unitHintLocked.classList.add("hidden");
-        }
-        else if (Game.guessCount == 5) {
-            artworkViewerLocked.classList.add("hidden");
-            artworkViewerButton.classList.remove("hidden");
-            artworkDialogueImg.src = chosenSong.GetJacketURL();
-        }
-        else if (Game.guessCount >= Game.maxGuesses) {
-            Fail();
-        }
-    }
-    function Fail() {
-        ResultsScreen.MakeResultsScreen(true, chosenSong);
-    }
-    function SaveDailyResult() {
-        if (!hasDoneDaily) {
-            localStorage.setItem(dailyCompletionKey, UtcDate().toISOString());
-            localStorage.setItem(dailyGuessesKey, Game.guessCount.toString());
-            hasDoneDaily = true;
-        }
-    }
-    Game.SaveDailyResult = SaveDailyResult;
     function MakeGuessList() {
         guessList.innerHTML = "";
         const hints = [
@@ -144,6 +80,98 @@ var Game;
             guess.querySelector(".guessSong").innerText = "";
         });
     }
+    function UpdateGuessList() {
+        if (guessElements == null) {
+            MakeGuessList();
+        }
+        for (let i = 0; i < guesses.length; i++) {
+            const songId = guesses[i];
+            let guessElement = guessElements[i];
+            guessElement.classList.add("guessMade");
+            let guessText;
+            if (songId == 0) {
+                guessText = "Skipped";
+            }
+            else {
+                guessText = ChoicesManager.GetSongLabelFromId(songId);
+            }
+            guessElement.querySelector(".guessSong").innerHTML = guessText;
+        }
+    }
+    Game.UpdateGuessList = UpdateGuessList;
+    function Guess() {
+        let guessElement = guessElements[Game.guessCount()];
+        guessElement.classList.add("guessMade");
+        let songId;
+        if (ChoicesManager.songChoicesElement.value == "") {
+            songId = 0;
+        }
+        else {
+            songId = parseInt(ChoicesManager.songChoicesElement.value);
+        }
+        guesses.push(songId);
+        UpdateGuessList();
+        SaveLoad.SaveCurrentRound(new RoundData(guesses, chosenSong.id, Game.hasFailed, Game.unlimitedMode));
+        DeselectSong();
+        if (songId == chosenSong.id) {
+            Game.hasFailed = false;
+            ResultsScreen.MakeResultsScreen(chosenSong);
+        }
+        else {
+            GrantHints();
+        }
+    }
+    Game.Guess = Guess;
+    function DeselectSong() {
+        if (ChoicesManager.choices != null) {
+            ChoicesManager.songChoicesElement.value = "";
+            ChoicesManager.choices.removeActiveItems();
+        }
+        Game.guessButton.innerText = "Skip";
+    }
+    function GrantHints() {
+        Game.hintRow.classList.remove("hidden");
+        if (Game.guessCount() == 1) {
+            AudioPlayer.SetAllowedPlayback(3);
+        }
+        else if (Game.guessCount() == 2) {
+            AudioPlayer.SetAllowedPlayback(7);
+        }
+        else if (Game.guessCount() >= 3) {
+            AudioPlayer.SetAllowedPlayback(15);
+        }
+        if (Game.guessCount() >= 4) {
+            ChoicesManager.FilterChoicesToUnits([chosenSong.unit]);
+            unitHint.innerHTML = chosenSong.GetUnitIconHTML() + chosenSong.GetUnitDisplayName();
+            unitHintLocked.classList.add("hidden");
+        }
+        else {
+            unitHint.textContent = "";
+            unitHintLocked.classList.remove("hidden");
+        }
+        if (Game.guessCount() >= 5) {
+            artworkViewerLocked.classList.add("hidden");
+            artworkViewerButton.classList.remove("hidden");
+            artworkDialogueImg.src = chosenSong.GetJacketURL();
+        }
+        else {
+            artworkViewerLocked.classList.remove("hidden");
+            artworkViewerButton.classList.add("hidden");
+        }
+        if (Game.guessCount() >= Game.maxGuesses) {
+            Fail();
+        }
+    }
+    function Fail() {
+        Game.hasFailed = true;
+        ResultsScreen.MakeResultsScreen(chosenSong);
+    }
+    function OnGameOver() {
+        if (!hasDoneDaily) {
+            hasDoneDaily = true;
+        }
+    }
+    Game.OnGameOver = OnGameOver;
     function ViewArtwork() {
         artworkDialogue.showModal();
         if (artworkDialogueImg.src != "") {
@@ -156,28 +184,39 @@ var Game;
     }
     Game.HideArtwork = HideArtwork;
     function NewGame() {
+        ApplyRoundData(null);
         if (testingMode || (hasDoneDaily && !Game.unlimitedMode)) {
             Game.unlimitedMode = true;
         }
-        AudioPlayer.ShowLoading();
-        ResultsScreen.HideResultsScreen();
-        Game.guessButton.disabled = true;
-        artworkDialogueImg.src = "";
-        Game.hintRow.classList.remove("hidden");
-        unitHint.textContent = "";
-        unitHintLocked.classList.remove("hidden");
-        artworkViewerLocked.classList.remove("hidden");
-        artworkViewerButton.classList.add("hidden");
-        AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
-        Game.guessCount = 0;
+        Game.hasFailed = false;
+        ChooseSongForCurrentMode();
         ResetGuessList();
-        DeselectSong();
         if (SongFilter.HasFilter()) {
             ChoicesManager.FilterChoicesToUnits(Prefs.unitFilter);
         }
         else {
             ChoicesManager.ResetChoices();
         }
+        AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
+        UpdateState();
+    }
+    Game.NewGame = NewGame;
+    function UpdateState() {
+        AudioPlayer.ShowLoading();
+        ResultsScreen.HideResultsScreen();
+        Game.guessButton.disabled = true;
+        artworkDialogueImg.src = "";
+        DeselectSong();
+        UpdateGuessList();
+        GrantHints();
+        if (testingMode) {
+            AudioPlayer.SetAudioURL("Audio/hello_world.mp3");
+        }
+        else {
+            AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
+        }
+    }
+    function ChooseSongForCurrentMode() {
         if (testingMode) {
             chosenSong = songs.filter(({ id }) => id == 184)[0];
         }
@@ -189,53 +228,58 @@ var Game;
                 chosenSong = GetDailySong(GetDay());
             }
         }
-        if (testingMode) {
-            AudioPlayer.SetAudioURL("Audio/hello_world.mp3");
-        }
-        else {
-            AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
-        }
     }
-    Game.NewGame = NewGame;
-    function CheckLastDoneDate() {
-        let lastDoneValue = localStorage.getItem(dailyCompletionKey);
-        if (lastDoneValue) {
-            const lastDoneDate = new Date(lastDoneValue);
-            const now = UtcDate();
-            if (lastDoneDate.getFullYear() == now.getFullYear()
-                && lastDoneDate.getMonth() == now.getMonth()
-                && lastDoneDate.getDate() == now.getDate()) {
-                hasDoneDaily = true;
-            }
-        }
-    }
+    showRubyCheckbox.addEventListener("change", () => {
+        Prefs.showRuby = showRubyCheckbox.checked;
+        UpdateJapaneseTitlesVisibility();
+        SaveLoad.SavePrefs();
+    });
+    japaneseTitlesCheckbox.addEventListener("change", () => {
+        Prefs.showJapanese = japaneseTitlesCheckbox.checked;
+        UpdateJapaneseTitlesVisibility();
+        SaveLoad.SavePrefs();
+    });
     function UpdateJapaneseTitlesVisibility() {
         document.documentElement.style.setProperty("--japaneseTitleDisplay", Prefs.showJapanese ? "inline" : "none");
         document.documentElement.style.setProperty("--rubyDisplay", Prefs.showRuby ? "ruby-text" : "none");
     }
-    window.addEventListener("load", () => {
-        var _a;
-        artworkViewerButton.hidden = false;
-        NewGame();
-        CheckLastDoneDate();
-        if (hasDoneDaily && !testingMode) {
-            Game.guessCount = parseInt((_a = localStorage.getItem(dailyGuessesKey)) !== null && _a !== void 0 ? _a : "0");
-            ResultsScreen.MakeResultsScreen(false, chosenSong);
+    function ApplyRoundData(savedRound) {
+        const dailySong = GetDailySong(GetDay());
+        let reset;
+        if (savedRound) {
+            guesses = savedRound.guesses;
+            Game.hasFailed = savedRound.failed;
+            Game.unlimitedMode = savedRound.isUnlimited;
+            const found = songs.find(({ id }) => { return id == savedRound.songID; });
+            if (found == undefined) {
+                reset = true;
+            }
+            else {
+                chosenSong = found;
+                if (!Game.unlimitedMode && dailySong.id != chosenSong.id) {
+                    reset = true;
+                }
+                else {
+                    reset = false;
+                }
+            }
         }
+        else {
+            reset = true;
+        }
+        if (reset) {
+            guesses = [];
+            Game.hasFailed = false;
+            Game.unlimitedMode = false;
+            chosenSong = dailySong;
+        }
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+        ApplyRoundData(SaveLoad.LoadSavedRound());
+        UpdateState();
         japaneseTitlesCheckbox.checked = Prefs.showJapanese;
-        japaneseTitlesCheckbox.addEventListener("change", () => {
-            Prefs.showJapanese = japaneseTitlesCheckbox.checked;
-            UpdateJapaneseTitlesVisibility();
-            SaveLoad.SavePrefs();
-        });
         showRubyCheckbox.checked = Prefs.showRuby;
-        showRubyCheckbox.addEventListener("change", () => {
-            Prefs.showRuby = showRubyCheckbox.checked;
-            UpdateJapaneseTitlesVisibility();
-            SaveLoad.SavePrefs();
-        });
         UpdateJapaneseTitlesVisibility();
-        ChoicesManager.MakeChoices();
     });
     document.getElementById("lastUpdated").innerText = "Song List Last Updated: " + SONGS_LAST_UPDATED;
 })(Game || (Game = {}));
