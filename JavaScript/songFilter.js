@@ -3,22 +3,21 @@ var SongFilter;
 (function (SongFilter) {
     const unitFilterDialogue = document.getElementById("unitFilterDialogue");
     const unitFilterToggleAll = document.getElementById("unitFilterToggleAll");
-    SongFilter.unitFilters = [];
     let toggleAllState;
-    function HasFilter() { return SongFilter.unitFilters != null && SongFilter.unitFilters.length > 0; }
+    function HasFilter() { return Prefs.unitFilter != null && Prefs.unitFilter.length > 0; }
     SongFilter.HasFilter = HasFilter;
     ;
     function GetFilteredSongs() {
-        return songs.filter(({ unit }) => SongFilter.unitFilters.includes(unit));
+        return songs.filter(({ unit }) => Prefs.unitFilter.includes(unit));
     }
     SongFilter.GetFilteredSongs = GetFilteredSongs;
     function OpenSongFilter() {
-        toggleAllState = SongFilter.unitFilters.length > 0;
+        toggleAllState = Prefs.unitFilter.length > 0;
         unitFilterToggleAll.checked = !toggleAllState;
         const checkboxes = document.getElementsByName('unitFilter');
         checkboxes.forEach(checkbox => {
             const element = checkbox;
-            if (SongFilter.unitFilters == null || SongFilter.unitFilters.length <= 0 || SongFilter.unitFilters.includes(element.value)) {
+            if (Prefs.unitFilter == null || Prefs.unitFilter.length <= 0 || Prefs.unitFilter.includes(element.value)) {
                 element.checked = true;
             }
             else {
@@ -30,12 +29,12 @@ var SongFilter;
     SongFilter.OpenSongFilter = OpenSongFilter;
     function CloseSongFilter() {
         const checkboxes = document.getElementsByName('unitFilter');
-        SongFilter.unitFilters = [];
+        Prefs.unitFilter = [];
         let checkedCount = 0;
         checkboxes.forEach(checkbox => {
             const element = checkbox;
             if (element.checked) {
-                SongFilter.unitFilters.push(element.value);
+                Prefs.unitFilter.push(element.value);
                 checkedCount++;
             }
         });
@@ -43,17 +42,17 @@ var SongFilter;
             alert("Please select at least one unit.");
             return;
         }
-        if (SongFilter.unitFilters.length > 0) {
-            if (SongFilter.unitFilters.length == 1 && SongFilter.unitFilters[0] == Unit.other) {
+        if (Prefs.unitFilter.length > 0) {
+            if (Prefs.unitFilter.length == 1 && Prefs.unitFilter[0] == Unit.other) {
             }
             else {
-                SongFilter.unitFilters.push(Unit.all);
+                Prefs.unitFilter.push(Unit.all);
             }
-            if (SongFilter.unitFilters.length >= 8) {
-                SongFilter.unitFilters = [];
+            if (Prefs.unitFilter.length >= 8) {
+                Prefs.unitFilter = [];
             }
         }
-        localStorage.setItem(Game.unitFilterKey, JSON.stringify(SongFilter.unitFilters));
+        SaveLoad.SavePrefs();
         unitFilterDialogue.close();
     }
     SongFilter.CloseSongFilter = CloseSongFilter;

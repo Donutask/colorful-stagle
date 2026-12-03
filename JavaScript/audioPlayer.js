@@ -100,7 +100,7 @@ var AudioPlayer;
             document.documentElement.style.setProperty("--audioMarkersVisibility", "visible");
         }
         playerSeek.max = max.toString();
-        if (Game.showRubyText) {
+        if (Prefs.showRuby) {
             playerLength.innerText = new Intl.NumberFormat("ja", {
                 numberingSystem: "hanidec",
             }).format(Math.round(AudioPlayer.currentAllowedPlaybackSeconds)) + "秒";

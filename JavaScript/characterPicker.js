@@ -1,25 +1,25 @@
 "use strict";
 var CharacterPicker;
 (function (CharacterPicker) {
-    var _a;
     const characterDialogue = document.getElementById("characterPicker");
     const charactersContainer = document.getElementById("charactersContainer");
     const metaThemeColour = document.getElementById("metaThemeColour");
     const stickerImageL = document.getElementById("winStickerL");
     const stickerImageR = document.getElementById("winStickerR");
-    const characterKey = "chosenCharacter";
-    let chosenCharacter;
     let madePicker;
     CharacterPicker.highGuessCountThreshold = 4;
     function SetThemeCharacter(characterId) {
         const character = characters[characterId - 1];
-        chosenCharacter = character;
-        document.documentElement.style.setProperty("--colour-primary", character.colour);
-        metaThemeColour.content = character.colour;
-        SetStickers();
-        localStorage.setItem(characterKey, characterId.toString());
+        Prefs.chosenCharacter = character;
+        ThemeToCurrentCharacter();
+        SaveLoad.SavePrefs();
     }
     CharacterPicker.SetThemeCharacter = SetThemeCharacter;
+    function ThemeToCurrentCharacter() {
+        document.documentElement.style.setProperty("--colour-primary", Prefs.chosenCharacter.colour);
+        metaThemeColour.content = Prefs.chosenCharacter.colour;
+        SetStickers();
+    }
     function SetStickers() {
         try {
             let stickerURL = ChooseSticker(Game.guessCount);
@@ -32,8 +32,8 @@ var CharacterPicker;
     CharacterPicker.SetStickers = SetStickers;
     function ChooseSticker(guessCount) {
         let stickerCharacter;
-        if (chosenCharacter) {
-            stickerCharacter = chosenCharacter;
+        if (Prefs.chosenCharacter) {
+            stickerCharacter = Prefs.chosenCharacter;
         }
         else {
             stickerCharacter = characters[20];
@@ -74,11 +74,5 @@ var CharacterPicker;
         characterDialogue.showModal();
     }
     CharacterPicker.ShowPicker = ShowPicker;
-    let stored = parseInt((_a = localStorage.getItem(characterKey)) !== null && _a !== void 0 ? _a : "0");
-    if (stored <= 0 || stored >= 27) {
-        SetThemeCharacter(21);
-    }
-    else {
-        SetThemeCharacter(stored);
-    }
+    ThemeToCurrentCharacter();
 })(CharacterPicker || (CharacterPicker = {}));

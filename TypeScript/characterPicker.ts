@@ -7,10 +7,7 @@ namespace CharacterPicker {
     const stickerImageL = document.getElementById("winStickerL") as HTMLImageElement;
     const stickerImageR = document.getElementById("winStickerR") as HTMLImageElement;
 
-    const characterKey = "chosenCharacter";
-
     //Character that themes the site
-    let chosenCharacter: Character;
     let madePicker: boolean;
     export const highGuessCountThreshold = 4;
 
@@ -18,13 +15,17 @@ namespace CharacterPicker {
         // Array indexed at 0, characterId indexed at 1
         const character = characters[characterId - 1];
 
-        chosenCharacter = character;
-        document.documentElement.style.setProperty("--colour-primary", character.colour);
-        metaThemeColour.content = character.colour;
+        Prefs.chosenCharacter = character;
+        ThemeToCurrentCharacter();
+
+        SaveLoad.SavePrefs();
+    }
+
+    function ThemeToCurrentCharacter() {
+        document.documentElement.style.setProperty("--colour-primary", Prefs.chosenCharacter.colour);
+        metaThemeColour.content = Prefs.chosenCharacter.colour;
 
         SetStickers();
-
-        localStorage.setItem(characterKey, characterId.toString());
     }
 
     export function SetStickers() {
@@ -40,8 +41,8 @@ namespace CharacterPicker {
     function ChooseSticker(guessCount: number): string {
 
         let stickerCharacter: Character;
-        if (chosenCharacter) {
-            stickerCharacter = chosenCharacter;
+        if (Prefs.chosenCharacter) {
+            stickerCharacter = Prefs.chosenCharacter;
         } else {
             // Use Miku if it doesn't have stickers.
             stickerCharacter = characters[20];
@@ -87,12 +88,5 @@ namespace CharacterPicker {
         characterDialogue.showModal();
     }
 
-    // Load chosen when script loads
-    let stored = parseInt(localStorage.getItem(characterKey) ?? "0");
-    if (stored <= 0 || stored >= 27) {
-        // Default to Miku
-        SetThemeCharacter(21);
-    } else {
-        SetThemeCharacter(stored);
-    }
+    ThemeToCurrentCharacter();
 }

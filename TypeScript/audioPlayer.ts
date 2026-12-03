@@ -127,7 +127,7 @@ namespace AudioPlayer {
 
         playerSeek.max = max.toString();
 
-        if (Game.showRubyText) {
+        if (Prefs.showRuby) {
             playerLength.innerText = new Intl.NumberFormat("ja", {
                 //@ts-expect-error
                 numberingSystem: "hanidec",

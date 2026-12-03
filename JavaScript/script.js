@@ -21,14 +21,10 @@ var Game;
     Game.maxGuesses = 6;
     const dailyCompletionKey = "dailyCompletionDate";
     const dailyGuessesKey = "dailyGuessCount";
-    Game.unitFilterKey = "unitFilters";
-    const showJapaneseKey = "japaneseTitles";
     let chosenSong;
     Game.guessCount = 0;
     Game.unlimitedMode = false;
     let hasDoneDaily = false;
-    Game.showJapaneseTitles = false;
-    Game.showRubyText = false;
     let guessElements;
     function UtcDate() {
         const now = new Date();
@@ -177,7 +173,7 @@ var Game;
         ResetGuessList();
         DeselectSong();
         if (SongFilter.HasFilter()) {
-            ChoicesManager.FilterChoicesToUnits(SongFilter.unitFilters);
+            ChoicesManager.FilterChoicesToUnits(Prefs.unitFilter);
         }
         else {
             ChoicesManager.ResetChoices();
@@ -214,49 +210,29 @@ var Game;
         }
     }
     function UpdateJapaneseTitlesVisibility() {
-        document.documentElement.style.setProperty("--japaneseTitleDisplay", Game.showJapaneseTitles ? "inline" : "none");
-        document.documentElement.style.setProperty("--rubyDisplay", Game.showRubyText ? "ruby-text" : "none");
-    }
-    function SaveJapaneseSettings() {
-        let value;
-        if (Game.showJapaneseTitles) {
-            if (Game.showRubyText) {
-                value = "ruby";
-            }
-            else {
-                value = "true";
-            }
-        }
-        else {
-            value = 'false';
-        }
-        localStorage.setItem(showJapaneseKey, value);
+        document.documentElement.style.setProperty("--japaneseTitleDisplay", Prefs.showJapanese ? "inline" : "none");
+        document.documentElement.style.setProperty("--rubyDisplay", Prefs.showRuby ? "ruby-text" : "none");
     }
     window.addEventListener("load", () => {
-        var _a, _b, _c;
+        var _a;
         artworkViewerButton.hidden = false;
-        let unitFilterJson = (_a = localStorage.getItem(Game.unitFilterKey)) !== null && _a !== void 0 ? _a : "[]";
-        SongFilter.unitFilters = JSON.parse(unitFilterJson);
         NewGame();
         CheckLastDoneDate();
         if (hasDoneDaily && !testingMode) {
-            Game.guessCount = parseInt((_b = localStorage.getItem(dailyGuessesKey)) !== null && _b !== void 0 ? _b : "0");
+            Game.guessCount = parseInt((_a = localStorage.getItem(dailyGuessesKey)) !== null && _a !== void 0 ? _a : "0");
             ResultsScreen.MakeResultsScreen(false, chosenSong);
         }
-        const japaneseSettingValue = (_c = localStorage.getItem(showJapaneseKey)) !== null && _c !== void 0 ? _c : "false";
-        Game.showJapaneseTitles = japaneseSettingValue == "true" || japaneseSettingValue == "ruby";
-        Game.showRubyText = japaneseSettingValue == "ruby";
-        japaneseTitlesCheckbox.checked = Game.showJapaneseTitles;
+        japaneseTitlesCheckbox.checked = Prefs.showJapanese;
         japaneseTitlesCheckbox.addEventListener("change", () => {
-            Game.showJapaneseTitles = japaneseTitlesCheckbox.checked;
-            SaveJapaneseSettings();
+            Prefs.showJapanese = japaneseTitlesCheckbox.checked;
             UpdateJapaneseTitlesVisibility();
+            SaveLoad.SavePrefs();
         });
-        showRubyCheckbox.checked = Game.showRubyText;
+        showRubyCheckbox.checked = Prefs.showRuby;
         showRubyCheckbox.addEventListener("change", () => {
-            Game.showRubyText = showRubyCheckbox.checked;
-            SaveJapaneseSettings();
+            Prefs.showRuby = showRubyCheckbox.checked;
             UpdateJapaneseTitlesVisibility();
+            SaveLoad.SavePrefs();
         });
         UpdateJapaneseTitlesVisibility();
         ChoicesManager.MakeChoices();
