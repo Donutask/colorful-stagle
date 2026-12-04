@@ -69,7 +69,7 @@ namespace CharacterPicker {
 
         characters.forEach(c => {
             const button = document.createElement("button");
-            button.className = "characterPickerButton";
+            button.className = "characterPickerButton circleButton";
             button.innerHTML = "<img class='characterPickerButtonImage' src='" + c.GetCharacterImageURL() + "' width=90 height=90>"
             button.addEventListener("click", () => {
                 SetThemeCharacter(c.characterId); characterDialogue.close();

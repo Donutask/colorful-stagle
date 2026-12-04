@@ -74,13 +74,13 @@ var ResultsScreen;
                 playAgainButton.textContent = "Keep Testing";
             }
             else {
-                playAgainButton.textContent = "New Song";
+                playAgainButton.innerHTML = AboutMenu.MakeMultilingualText("New Song", "次うた");
             }
         }
         else {
             dailyContainer.classList.remove("hidden");
             dailyDayLabel.textContent = Game.GetDay().toString();
-            playAgainButton.textContent = "Play Unlimited";
+            playAgainButton.innerHTML = AboutMenu.MakeMultilingualText("Play Unlimited", "次うた");
         }
         Game.OnGameOver();
     }

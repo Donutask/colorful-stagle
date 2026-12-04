@@ -77,7 +77,7 @@ namespace Game {
             "＋八秒",
             "ユニット",
             "ジャケット",
-            "",
+            "ゲームオーバー",
         ]
 
         guessElements = [];

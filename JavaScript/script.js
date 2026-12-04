@@ -66,7 +66,7 @@ var Game;
             "＋八秒",
             "ユニット",
             "ジャケット",
-            "",
+            "ゲームオーバー",
         ];
         guessElements = [];
         for (let i = 0; i < Game.maxGuesses; i++) {

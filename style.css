@@ -383,6 +383,26 @@ dialog>h2 {
     padding: 2px;
 }
 
+.circleButton {
+    transition: scale 0.25s;
+}
+
+.circleButton img {
+    border-radius: 100%;
+}
+
+.circleButton:hover {
+    scale: 105%;
+}
+
+.circleButton:focus {
+    outline: none
+}
+
+.circleButton:focus>img {
+    outline: rgb(28, 93, 246) 3px solid;
+}
+
 #aboutDialogue {
     height: 90%;
     padding: 20px;
@@ -431,6 +451,10 @@ dialog>h2 {
 
 .unitFilterLabel {
     font-size: 1.4em;
+}
+
+input[type=checkbox] {
+    accent-color: var(--colour-primary);
 }
 
 .unitFilterIcon {

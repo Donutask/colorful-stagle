@@ -33,7 +33,7 @@ namespace ChoicesManager {
             searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation', 'customProperties.japanese'],
             searchResultLimit: -1,
             searchPlaceholderValue: "Search for a song",
-            placeholderValue: "No song selected",
+            placeholderValue: AboutMenu.MakeMultilingualText("No song selected", "曲が選択されていません。"),
             sorter: sortByLabel,
             shouldSort: true,
             allowHTML: true,
