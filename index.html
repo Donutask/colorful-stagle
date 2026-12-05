@@ -23,8 +23,7 @@
     <div id="content">
         <header class="layoutFlexItem">
             <h1 id="title">
-                <span lang="en" class="englishText">Colorful Stagle!</span>
-                <span lang="ja" class="japaneseText">カラフルステージル</span>
+                Colorful Stagle!
             </h1>
 
             <button class="headerButton circleButton" id="unitFilterButton" onclick="SongFilter.OpenSongFilter()">
@@ -56,31 +55,16 @@
 
             <div id="hintRow">
                 <span class="hint">
-                    <p>
-                        <span lang="en" class="englishText">Unit:</span>
-                        <span lang="ja" class="japaneseText">ユニット：</span>
-                    </p>
-                    <p id="unitHintLocked" class="hintLocked">🔒
-                        <span lang="en" class="englishText">Guess 4</span>
-                        <span lang="ja" class="japaneseText">4回の推測</span>
-                    </p>
+                    <p>Unit:</p>
+                    <p id="unitHintLocked" class="hintLocked">🔒 Guess 4</p>
                     <p id="unitHint"></p>
                 </span>
                 <span class="hint">
-                    <p>
-                        <span lang="en" class="englishText">Artwork:</span>
-                        <span lang="ja" class="japaneseText">ジャケット：</span>
-                    </p>
-                    <p id="artworkHintLocked" class="hintLocked">🔒
-                        <span lang="en" class="englishText">Guess 5</span>
-                        <span lang="ja" class="japaneseText">5回の推測</span>
-                    </p>
+                    <p>Artwork:</p>
+                    <p id="artworkHintLocked" class="hintLocked">🔒 Guess 5</p>
                     <button id="viewArtworkButton" class="hidden" onclick="Game.ViewArtwork()">
                         <img src="Images/ui_icons/image.svg" alt="">
-                        <p>
-                            <span lang="en" class="englishText">Show</span>
-                            <span lang="ja" class="japaneseText">見る</span>
-                        </p>
+                        <p>Show</p>
                     </button>
                 </span>
             </div>
@@ -133,8 +117,7 @@
         <div id="jacketViewerLayout">
             <img id="jacketViewerImg" width="500" height="500">
             <button class="blueButton" onclick="Game.HideArtwork()">
-                <span lang="en" class="englishText">Hide</span>
-                <span lang="ja" class="japaneseText">隠す</span>
+                Hide
             </button>
         </div>
     </dialog>
@@ -185,10 +168,7 @@
                 Other
             </label>
         </form>
-        <button class="blueButton" onclick="SongFilter.CloseSongFilter()">
-            <span lang="en" class="englishText">Confirm</span>
-            <span lang="ja" class="japaneseText">OK</span>
-        </button>
+        <button class="blueButton" onclick="SongFilter.CloseSongFilter()">Confirm</button>
     </dialog>
 
     <dialog id="characterPicker">
@@ -234,10 +214,6 @@
                     <input type="checkbox" id="showRubyText">
                     Show ruby text
                 </label>
-                <label>
-                    <input type="checkbox" id="japaneseInterface">
-                    Japanese interface text
-                </label>
 
                 <h3>Credits</h3>
                 <p>This is a non-commercial fan site. It is not an official site and is completely unaffiliated with
@@ -252,10 +228,7 @@
                 <p>English stickers downloaded from <a href="https://pjsk.moe/en-us/sticker/">MoeSekai</a></p>
                 <p>Song search uses <a href="https://github.com/Choices-js/Choices">Choices.js</a></p>
             </div>
-            <button class="blueButton" onclick="AboutMenu.Close();">
-                <span lang="en" class="englishText">Hide</span>
-                <span lang="ja" class="japaneseText">隠す</span>
-            </button>
+            <button class="blueButton" onclick="AboutMenu.Close();">Hide</button>
         </div>
     </dialog>
 

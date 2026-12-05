@@ -63,7 +63,7 @@ namespace Game {
     function MakeGuessList() {
         guessList.innerHTML = "";
 
-        const enHints = [
+        const hints = [
             "+2s",
             "+4s",
             "+8s",
@@ -71,19 +71,11 @@ namespace Game {
             "Artwork",
             "Last Guess"
         ]
-        const jpHints = [
-            "＋二秒",
-            "＋四秒",
-            "＋八秒",
-            "ユニット",
-            "ジャケット",
-            "ゲームオーバー",
-        ]
 
         guessElements = [];
         for (let i = 0; i < maxGuesses; i++) {
             let clone = guessTemplate.content.cloneNode(true) as DocumentFragment;
-            (clone.querySelector(".guessHint") as HTMLElement).innerHTML = AboutMenu.MakeMultilingualText(enHints[i], jpHints[i]);
+            (clone.querySelector(".guessHint") as HTMLElement).innerHTML = hints[i];
             guessElements.push(clone.querySelector("li") as HTMLElement);
 
             guessList.appendChild(clone);
@@ -109,7 +101,7 @@ namespace Game {
             guessElement.classList.add("guessMade");
             let guessText;
             if (songId == 0) {
-                guessText = AboutMenu.MakeMultilingualText("Skipped", "スキップ");
+                guessText = "Skipped";
             }
             else {
                 guessText = ChoicesManager.GetSongLabelFromId(songId);
@@ -149,7 +141,7 @@ namespace Game {
             ChoicesManager.songChoicesElement.value = ""
             ChoicesManager.choices.removeActiveItems();
         }
-        guessButton.innerHTML = AboutMenu.MakeMultilingualText("Skip", "スキップ");
+        guessButton.innerHTML = "Skip"
     }
 
     function GrantHints() {

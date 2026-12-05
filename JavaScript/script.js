@@ -52,7 +52,7 @@ var Game;
     }
     function MakeGuessList() {
         guessList.innerHTML = "";
-        const enHints = [
+        const hints = [
             "+2s",
             "+4s",
             "+8s",
@@ -60,18 +60,10 @@ var Game;
             "Artwork",
             "Last Guess"
         ];
-        const jpHints = [
-            "＋二秒",
-            "＋四秒",
-            "＋八秒",
-            "ユニット",
-            "ジャケット",
-            "ゲームオーバー",
-        ];
         guessElements = [];
         for (let i = 0; i < Game.maxGuesses; i++) {
             let clone = guessTemplate.content.cloneNode(true);
-            clone.querySelector(".guessHint").innerHTML = AboutMenu.MakeMultilingualText(enHints[i], jpHints[i]);
+            clone.querySelector(".guessHint").innerHTML = hints[i];
             guessElements.push(clone.querySelector("li"));
             guessList.appendChild(clone);
         }
@@ -95,7 +87,7 @@ var Game;
             guessElement.classList.add("guessMade");
             let guessText;
             if (songId == 0) {
-                guessText = AboutMenu.MakeMultilingualText("Skipped", "スキップ");
+                guessText = "Skipped";
             }
             else {
                 guessText = ChoicesManager.GetSongLabelFromId(songId);
@@ -132,7 +124,7 @@ var Game;
             ChoicesManager.songChoicesElement.value = "";
             ChoicesManager.choices.removeActiveItems();
         }
-        Game.guessButton.innerHTML = AboutMenu.MakeMultilingualText("Skip", "スキップ");
+        Game.guessButton.innerHTML = "Skip";
     }
     function GrantHints() {
         Game.hintRow.classList.remove("hidden");

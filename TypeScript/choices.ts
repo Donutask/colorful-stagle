@@ -33,7 +33,7 @@ namespace ChoicesManager {
             searchFields: ['customProperties.pronunciation', 'customProperties.unit', 'customProperties.title', 'customProperties.abbreviation', 'customProperties.japanese'],
             searchResultLimit: -1,
             searchPlaceholderValue: "Search for a song",
-            placeholderValue: AboutMenu.MakeMultilingualText("No song selected", "曲が選択されていません。"),
+            placeholderValue: "No song selected",
             sorter: sortByLabel,
             shouldSort: true,
             allowHTML: true,
@@ -41,7 +41,7 @@ namespace ChoicesManager {
         });
 
         songChoicesElement.addEventListener("change", () => {
-            Game.guessButton.innerHTML = AboutMenu.MakeMultilingualText("Guess", "推測");
+            Game.guessButton.innerHTML = "Guess";
         })
 
         songChoicesElement.value = "";

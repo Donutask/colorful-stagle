@@ -125,15 +125,7 @@ namespace AudioPlayer {
         }
 
         playerSeek.max = max.toString();
-
-        let jaText = new Intl.NumberFormat("ja", {
-            //@ts-expect-error
-            numberingSystem: "hanidec",
-        }).format(Math.round(currentAllowedPlaybackSeconds)) + "秒";
-
-        let enText = Math.round(currentAllowedPlaybackSeconds) + "s";
-
-        playerLength.innerHTML = AboutMenu.MakeMultilingualText(enText, jaText);
+        playerLength.innerHTML = Math.round(currentAllowedPlaybackSeconds) + "s";
     }
 
     export function IncreaseAllowedPlayback(addSeconds: number) {

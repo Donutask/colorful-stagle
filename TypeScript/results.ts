@@ -82,13 +82,12 @@ namespace ResultsScreen {
             if (testingMode) {
                 playAgainButton.textContent = "Keep Testing";
             } else {
-                playAgainButton.innerHTML = AboutMenu.MakeMultilingualText("New Song", "次うた");
+                playAgainButton.innerHTML = "New Song";
             }
         } else {
             dailyContainer.classList.remove("hidden");
             dailyDayLabel.textContent = Game.GetDay().toString();
-            // I don't have translation for that
-            playAgainButton.innerHTML = AboutMenu.MakeMultilingualText("Play Unlimited", "次うた");
+            playAgainButton.innerHTML = "Play Unlimited"
         }
 
         Game.OnGameOver();

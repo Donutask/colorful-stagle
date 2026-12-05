@@ -1,9 +1,8 @@
 "use strict";
 class Preferences {
-    constructor(unitFilter, japaneseSongNames, japaneseInterface, showRuby, chosenCharacter) {
+    constructor(unitFilter, japaneseSongNames, showRuby, chosenCharacter) {
         this.unitFilter = unitFilter;
         this.japaneseSongNames = japaneseSongNames;
-        this.japaneseInterface = japaneseInterface;
         this.showRuby = showRuby;
         this.chosenCharacter = chosenCharacter;
     }
@@ -56,7 +55,7 @@ var SaveLoad;
         return value;
     }
     const keyPreferences = "colorful_stagle_prefs";
-    SaveLoad.Prefs = (_a = LoadGeneric(keyPreferences, Preferences.reviver)) !== null && _a !== void 0 ? _a : new Preferences([], false, false, false, characters[20]);
+    SaveLoad.Prefs = (_a = LoadGeneric(keyPreferences, Preferences.reviver)) !== null && _a !== void 0 ? _a : new Preferences([], false, false, characters[20]);
     function SavePrefs() { Save(keyPreferences, SaveLoad.Prefs, Preferences.replacer); }
     SaveLoad.SavePrefs = SavePrefs;
     const keyCurrentRound = "colorful_stagle_round";

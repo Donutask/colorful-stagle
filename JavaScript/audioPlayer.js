@@ -100,11 +100,7 @@ var AudioPlayer;
             document.documentElement.style.setProperty("--audioMarkersVisibility", "visible");
         }
         playerSeek.max = max.toString();
-        let jaText = new Intl.NumberFormat("ja", {
-            numberingSystem: "hanidec",
-        }).format(Math.round(AudioPlayer.currentAllowedPlaybackSeconds)) + "秒";
-        let enText = Math.round(AudioPlayer.currentAllowedPlaybackSeconds) + "s";
-        playerLength.innerHTML = AboutMenu.MakeMultilingualText(enText, jaText);
+        playerLength.innerHTML = Math.round(AudioPlayer.currentAllowedPlaybackSeconds) + "s";
     }
     AudioPlayer.SetAllowedPlayback = SetAllowedPlayback;
     function IncreaseAllowedPlayback(addSeconds) {

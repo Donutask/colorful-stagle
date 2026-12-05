@@ -5,7 +5,6 @@ class Preferences {
     constructor(
         public unitFilter: Unit[],
         public japaneseSongNames: boolean,
-        public japaneseInterface: boolean,
         public showRuby: boolean,
         // Character ID for theming
         public chosenCharacter: Character,
@@ -70,7 +69,7 @@ namespace SaveLoad {
     }
 
     const keyPreferences = "colorful_stagle_prefs";
-    export let Prefs: Preferences = LoadGeneric<Preferences>(keyPreferences, Preferences.reviver) ?? new Preferences([], false, false, false, characters[20]);
+    export let Prefs: Preferences = LoadGeneric<Preferences>(keyPreferences, Preferences.reviver) ?? new Preferences([], false, false, characters[20]);
     export function SavePrefs() { Save(keyPreferences, Prefs, Preferences.replacer); }
 
     const keyCurrentRound = "colorful_stagle_round";
