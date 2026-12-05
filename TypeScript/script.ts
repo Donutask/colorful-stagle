@@ -311,7 +311,19 @@ namespace Game {
         } else {
             testingMode = false;
         }
-        ApplyRoundData(SaveLoad.LoadSavedRound());
+
+        let querySongStr = params.get("song");
+        if (querySongStr != null) {
+            let querySongObj = songs.find(({ id }) => id == parseInt(querySongStr));
+            if (querySongObj) {
+                chosenSong = querySongObj;
+            } else {
+                console.warn("Song doesn't exist with id " + querySongStr);
+            }
+        }
+        if (!chosenSong) {
+            ApplyRoundData(SaveLoad.LoadSavedRound());
+        }
         UpdateState();
     });
 }

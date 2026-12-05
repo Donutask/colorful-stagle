@@ -36,7 +36,6 @@ namespace AudioPlayer {
         }
     });
 
-
     // Hide loading when done loading
     audioMedia.addEventListener("loadeddata", () => {
         loadingText.textContent = "";

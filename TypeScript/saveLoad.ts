@@ -47,9 +47,7 @@ namespace SaveLoad {
         let stored = localStorage.getItem(key);
         if (stored) {
             try {
-                // console.log(stored);
                 let parsed = JSON.parse(stored, reviver)
-                // console.log(parsed);
 
                 return parsed as Type;
             } catch {

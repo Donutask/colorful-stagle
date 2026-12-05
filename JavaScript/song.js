@@ -50,7 +50,16 @@ class Song {
         }
     }
     GetJacketURL() {
-        let jacketId = this.id < 100 ? "0" + this.id.toString() : this.id.toString();
+        let jacketId;
+        if (this.id < 10) {
+            jacketId = "00" + this.id;
+        }
+        else if (this.id < 100) {
+            jacketId = "0" + this.id;
+        }
+        else {
+            jacketId = this.id.toString();
+        }
         return Game.jacketBaseURL + `jacket_s_${jacketId}/jacket_s_${jacketId}.webp`;
     }
     GetAudioURL() {
