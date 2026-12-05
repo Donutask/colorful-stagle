@@ -136,7 +136,10 @@ var Game;
     }
     function GrantHints() {
         Game.hintRow.classList.remove("hidden");
-        if (Game.guessCount() == 1) {
+        if (Game.guessCount() <= 0) {
+            AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
+        }
+        else if (Game.guessCount() == 1) {
             AudioPlayer.SetAllowedPlayback(3);
         }
         else if (Game.guessCount() == 2) {

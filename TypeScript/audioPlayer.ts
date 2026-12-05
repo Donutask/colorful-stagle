@@ -67,7 +67,6 @@ namespace AudioPlayer {
 
     function UpdateSliderCSS() {
         playerSeek.style.setProperty("--progress", ((parseFloat(playerSeek.value) / parseFloat(playerSeek.max)) * 100) + "%")
-
     }
 
     function SetPauseState(doPlay: boolean) {
@@ -98,7 +97,6 @@ namespace AudioPlayer {
 
     let pendingPlaybackSetSeconds: number | null = null;
     export function SetAllowedPlayback(seconds: number) {
-        console.log(seconds);
         // When audio finishes loading, it will recall this function
         if (isNaN(audioMedia.duration)) {
             pendingPlaybackSetSeconds = seconds;

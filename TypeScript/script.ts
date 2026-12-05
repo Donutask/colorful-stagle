@@ -155,7 +155,10 @@ namespace Game {
     function GrantHints() {
         hintRow.classList.remove("hidden");
 
-        if (guessCount() == 1) {
+        if (guessCount() <= 0) {
+            AudioPlayer.SetAllowedPlayback(startPlaybackSeconds);
+        }
+        else if (guessCount() == 1) {
             AudioPlayer.SetAllowedPlayback(3);
         }
         else if (guessCount() == 2) {

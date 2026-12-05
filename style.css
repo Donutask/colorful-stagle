@@ -395,11 +395,11 @@ dialog>h2 {
     scale: 105%;
 }
 
-.circleButton:focus {
+.circleButton:focus-visible {
     outline: none
 }
 
-.circleButton:focus>img {
+.circleButton:focus-visible>img {
     outline: rgb(28, 93, 246) 3px solid;
 }
 

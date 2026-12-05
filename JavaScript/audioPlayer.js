@@ -78,7 +78,6 @@ var AudioPlayer;
     AudioPlayer.SetAudioURL = SetAudioURL;
     let pendingPlaybackSetSeconds = null;
     function SetAllowedPlayback(seconds) {
-        console.log(seconds);
         if (isNaN(AudioPlayer.audioMedia.duration)) {
             pendingPlaybackSetSeconds = seconds;
             return;
