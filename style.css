@@ -152,6 +152,7 @@ header {
 
 .guess>p {
     display: inline;
+    margin: 0;
 }
 
 .guessHint {
@@ -196,14 +197,6 @@ header {
 
 #unitHint>.unitIcon {
     margin-right: 5px;
-}
-
-.englishText {
-    display: var(--englishInterfaceDisplay, inline);
-}
-
-.japaneseText {
-    display: var(--japaneseInterfaceDisplay, none);
 }
 
 .japaneseSongName {

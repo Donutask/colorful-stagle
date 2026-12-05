@@ -60,7 +60,12 @@ var ChoicesManager;
     ChoicesManager.ResetChoices = ResetChoices;
     function GetSongLabelFromId(songId) {
         let choice = choiceList.find(({ value }) => value == songId);
-        return choice.label;
+        if (choice == undefined) {
+            return null;
+        }
+        else {
+            return choice.label;
+        }
     }
     ChoicesManager.GetSongLabelFromId = GetSongLabelFromId;
     const sortByLabel = (a, b) => {

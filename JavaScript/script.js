@@ -78,6 +78,7 @@ var Game;
         });
     }
     function UpdateGuessList() {
+        var _a;
         if (guessElements == null) {
             MakeGuessList();
         }
@@ -87,12 +88,13 @@ var Game;
             guessElement.classList.add("guessMade");
             let guessText;
             if (songId == 0) {
-                guessText = "Skipped";
+                guessText = "<img class='unitIcon' src='Images/unit_icons/skip.svg'>Skipped";
             }
             else {
-                guessText = ChoicesManager.GetSongLabelFromId(songId);
+                guessText = (_a = ChoicesManager.GetSongLabelFromId(songId)) !== null && _a !== void 0 ? _a : `<img class='unitIcon' src='Images/unit_icons/unknown.svg'>Unknown (#${songId})`;
             }
-            guessElement.querySelector(".guessSong").innerHTML = guessText;
+            const labelElement = guessElement.querySelector(".guessSong");
+            labelElement.innerHTML = guessText;
         }
     }
     Game.UpdateGuessList = UpdateGuessList;
@@ -215,6 +217,9 @@ var Game;
         else {
             AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
         }
+        if (guesses.includes(chosenSong.id)) {
+            ResultsScreen.MakeResultsScreen(chosenSong);
+        }
     }
     function ChooseSongForCurrentMode() {
         if (testingMode) {
@@ -234,6 +239,9 @@ var Game;
         let reset;
         if (savedRound) {
             guesses = savedRound.guesses;
+            if (guesses.length > Game.maxGuesses) {
+                guesses = guesses.slice(0, Game.maxGuesses);
+            }
             Game.hasFailed = savedRound.failed;
             Game.unlimitedMode = savedRound.isUnlimited;
             const found = songs.find(({ id }) => { return id == savedRound.songID; });

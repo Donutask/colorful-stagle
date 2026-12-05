@@ -71,12 +71,16 @@ namespace ChoicesManager {
         songChoicesElement.value = "";
     }
 
-    export function GetSongLabelFromId(songId: number) {
+    export function GetSongLabelFromId(songId: number): string | null {
         //@ts-expect-error
         let choice = choiceList.find(({ value }) => value == songId);
 
-        //@ts-expect-error
-        return choice.label;
+        if (choice == undefined) {
+            return null;
+        } else {
+            //@ts-expect-error
+            return choice.label;
+        }
     }
 
     // The sorting was assisted by Ai. I would I have made a real inefficient sorting algorithm otherwise.

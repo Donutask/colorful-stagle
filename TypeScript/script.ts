@@ -101,13 +101,15 @@ namespace Game {
             guessElement.classList.add("guessMade");
             let guessText;
             if (songId == 0) {
-                guessText = "Skipped";
+                guessText = "<img class='unitIcon' src='Images/unit_icons/skip.svg'>Skipped";
             }
             else {
-                guessText = ChoicesManager.GetSongLabelFromId(songId);
+                guessText = ChoicesManager.GetSongLabelFromId(songId)
+                    ?? `<img class='unitIcon' src='Images/unit_icons/unknown.svg'>Unknown (#${songId})`;
             }
 
-            (guessElement.querySelector(".guessSong") as HTMLElement).innerHTML = guessText;
+            const labelElement = guessElement.querySelector(".guessSong") as HTMLElement;
+            labelElement.innerHTML = guessText;
         }
     }
 
@@ -227,6 +229,7 @@ namespace Game {
         UpdateState();
     }
 
+    // Called when loading existing game or creating new game
     function UpdateState() {
         AudioPlayer.ShowLoading();
         ResultsScreen.HideResultsScreen();
@@ -242,6 +245,10 @@ namespace Game {
             AudioPlayer.SetAudioURL("Audio/hello_world.mp3");
         } else {
             AudioPlayer.SetAudioURL(chosenSong.GetAudioURL());
+        }
+
+        if (guesses.includes(chosenSong.id)) {
+            ResultsScreen.MakeResultsScreen(chosenSong);
         }
     }
 
@@ -265,6 +272,10 @@ namespace Game {
 
         if (savedRound) {
             guesses = savedRound.guesses;
+            if (guesses.length > maxGuesses) {
+                guesses = guesses.slice(0, maxGuesses);
+            }
+
             hasFailed = savedRound.failed;
             unlimitedMode = savedRound.isUnlimited;
             const found = songs.find(({ id }) => { return id == savedRound.songID; });

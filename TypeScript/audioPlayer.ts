@@ -39,7 +39,7 @@ namespace AudioPlayer {
 
     // Hide loading when done loading
     audioMedia.addEventListener("loadeddata", () => {
-        loadingText.innerText = "";
+        loadingText.textContent = "";
         loadingText.classList.remove("loadingAnimated");
         loadingText.classList.add("hidden");
         playerContainer.classList.remove("hidden");
@@ -52,6 +52,11 @@ namespace AudioPlayer {
             pendingPlaybackSetSeconds = null;
         }
     });
+
+    audioMedia.addEventListener("error", () => {
+        loadingText.textContent = "Error loading audio. Try refreshing the page."
+        loadingText.classList.remove("loadingAnimated");
+    })
 
 
     playerSeek.addEventListener("input", () => {
